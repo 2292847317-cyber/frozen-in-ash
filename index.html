@@ -23,18 +23,16 @@ img{max-width:100%;display:block}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--warm);outline-offset:3px}
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-[data-par]{will-change:transform}
-section.paused,section.paused *,section.paused *::before,section.paused *::after{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* paper grain over everything */
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.06;
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.11;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 .label{font-family:var(--display);font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:500}
 .rule{height:1px;background:currentColor;opacity:.35;border:0;margin:0}
 
 /* top bar */
 .bar{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(18px,3vw);
-  background:rgba(11,21,64,.9);border-bottom:1px solid rgba(185,196,230,.18)}
+  background:rgba(11,21,64,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(185,196,230,.18)}
 .bar .mark{font-family:var(--display);font-style:italic;font-size:18px;letter-spacing:.01em}
 .bar nav{display:flex;gap:clamp(10px,2vw,26px);align-items:center}
 .bar nav button{background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--mist);opacity:.8}
@@ -58,9 +56,9 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="crh"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".6" stop-color="#dfe8ff" stop-opacity=".16"/><stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></radialGradient><filter id="cp" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 .42  0 0 0 0 .48  0 0 0 0 .62  0 0 0 .34 0" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="cp" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 .42  0 0 0 0 .48  0 0 0 0 .62  0 0 0 .34 0" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter>
         <linearGradient id="cl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#ece8dd"/></linearGradient>
-        <linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d9ec"/><stop offset="1" stop-color="#aeb8d8"/></linearGradient></defs><symbol id="crn" viewBox="0 0 220 150"><ellipse cx="110" cy="72" rx="104" ry="64" fill="url(#crh)"/><g>
+        <linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d9ec"/><stop offset="1" stop-color="#aeb8d8"/></linearGradient></defs><symbol id="crn" viewBox="0 0 220 150"><g filter="url(#cp)">
           <g><polygon points="108,72 124,8 160,56" fill="#b6c0de"/><polygon points="108,72 124,8 126,62" fill="#d3daee"/></g>
           <polygon points="138,92 192,48 200,56 148,104" fill="#c3cbe5"/><polygon points="138,92 192,48 150,86" fill="#f1eee6"/>
           <polygon points="84,90 40,40 52,36 98,80" fill="#dce1f1"/><polygon points="84,90 40,40 28,48 46,32" fill="#f6f2ea"/><polygon points="40,40 28,48 46,32" fill="#8d9bc6"/>
@@ -89,13 +87,13 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 <style>
 #prologue{min-height:clamp(700px,54vw,900px);background:radial-gradient(110% 100% at 80% 8%,#2c4596 0%,var(--indigo) 48%,var(--ink) 100%)}
 #prologue .shard{position:absolute;left:2.5vw;top:96px;width:clamp(190px,21vw,330px);z-index:2;transform:rotate(-5deg);box-shadow:0 22px 50px rgba(3,8,30,.5)}
-#prologue .shard img{width:100%;aspect-ratio:636/380;object-fit:cover}
+#prologue .shard img{width:100%;aspect-ratio:636/380;object-fit:cover;filter:saturate(.85) brightness(.82)}
 #prologue .shard::before{content:"";position:absolute;left:38%;top:-14px;width:34%;height:26px;background:rgba(241,236,228,.82);transform:rotate(3deg);z-index:3}
 #prologue .win{position:absolute;right:6vw;top:66px;width:clamp(250px,38vw,540px);aspect-ratio:400/560;z-index:3;transform:rotate(2.2deg);box-shadow:0 46px 100px rgba(3,8,30,.6)}
 #prologue .win img{width:100%;height:100%;object-fit:cover}
 #prologue .win::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,40,106,.92) 0,rgba(23,40,106,.55) 22%,rgba(23,40,106,0) 46%),linear-gradient(200deg,rgba(242,207,159,.26),transparent 45%)}
 @keyframes beamdrift{from{opacity:.78;transform:rotate(18deg) translateX(0)}to{opacity:1;transform:rotate(17deg) translateX(-2vw)}}
-#prologue .beam{animation:beamdrift 16s ease-in-out infinite alternate;position:absolute;top:-10%;right:8%;width:46%;height:130%;background:linear-gradient(180deg,rgba(242,207,159,.3),rgba(242,207,159,0) 78%);transform:rotate(18deg);transform-origin:top right;-webkit-mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent);mask-image:linear-gradient(90deg,transparent,#000 28%,#000 72%,transparent);will-change:transform,opacity;z-index:4;pointer-events:none}
+#prologue .beam{animation:beamdrift 16s ease-in-out infinite alternate;position:absolute;top:-10%;right:8%;width:46%;height:130%;background:linear-gradient(180deg,rgba(242,207,159,.3),rgba(242,207,159,0) 78%);transform:rotate(18deg);transform-origin:top right;filter:blur(26px);mix-blend-mode:screen;z-index:4;pointer-events:none}
 #prologue .hair{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
 #prologue h1{position:absolute;left:3vw;bottom:clamp(96px,8.5vw,130px);margin:0;z-index:5;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(82px,21vw,330px);line-height:.84;letter-spacing:-.03em}
 #prologue h1 .fr{display:block}
@@ -126,7 +124,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 <section id="prologue" data-scene="cover" aria-label="Prologue">
   <canvas class="fx" data-fx="dust"></canvas>
   <div class="beam"></div>
-  <div class="shard" data-par="-.05" data-rot="-5"><img src="images/p1_wall_dim.jpg" alt="A stone wall with leaf shadows, cut from the painted artwork."></div>
+  <div class="shard" data-par="-.05" data-rot="-5"><img src="images/p1_wall.jpg" alt="A stone wall with leaf shadows, cut from the painted artwork."></div>
   <div class="win" data-par=".07" data-rot="2.2"><img src="images/p1_window.jpg" alt="A tall pale-blue window looking out at the towers of a castle, painted in blue ink and warm light."></div>
   <svg class="hair" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 640C300 470 700 760 1180 420S1380 250 1470 300" fill="none" stroke="#f1ece4" stroke-opacity=".5" stroke-width="1.1"/></svg>
   <h1 aria-label="Frozen in Ash"><span class="fr" aria-hidden="true">Frozen</span><span class="ln2" aria-hidden="true"><span class="in">in</span><span class="ash">Ash</span></span></h1>
@@ -148,14 +146,14 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #act1 h2{position:relative;z-index:3;margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(58px,12.6vw,200px);line-height:.88;letter-spacing:-.025em}
 #act1 h2 .the{display:block;margin-left:clamp(0px,2vw,30px);font-size:.52em;color:var(--warm)}
 #act1 .wall{position:absolute;right:2vw;top:2vw;width:clamp(260px,40vw,610px);z-index:1;transform:rotate(2.2deg);box-shadow:0 30px 70px rgba(3,8,30,.5)}
-#act1 .wall img{width:100%;aspect-ratio:636/380;object-fit:cover}
+#act1 .wall img{width:100%;aspect-ratio:636/380;object-fit:cover;filter:saturate(.9) brightness(.88)}
 #act1 .wall{--m:1}
 #act1 .wall .crk{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 #act1 .wall .crk path{fill:none;stroke-linejoin:miter;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:calc(var(--m) * 1)}
 #act1 .wall .crk .dk path{stroke:#0a1235;stroke-width:3.2;stroke-opacity:.88}
 #act1 .wall .crk .hl path{stroke:#f3e6d0;stroke-width:1.4;stroke-opacity:.45}
 #act1 .wall .soot{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 18% 85%,rgba(4,7,24,.75),transparent 55%),radial-gradient(ellipse at 88% 18%,rgba(4,7,24,.6),transparent 52%),radial-gradient(ellipse at 52% 50%,rgba(4,7,24,.3),transparent 60%);opacity:calc((1 - var(--m)) * .95)}
-#act1 .wall .glow{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 72% 28%,rgba(242,207,159,.55),transparent 62%);opacity:calc(var(--m) * .75)}
+#act1 .wall .glow{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 72% 28%,rgba(242,207,159,.55),transparent 62%);opacity:calc(var(--m) * .75)}
 #act1 .wall::after{z-index:2;content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,46,115,.95) 0,rgba(27,46,115,.5) 30%,rgba(27,46,115,0) 62%)}
 #act1 .big{position:absolute;left:14vw;top:clamp(300px,27vw,440px);z-index:3;margin:0;max-width:20ch;font-family:var(--display);font-style:italic;font-size:clamp(28px,3.7vw,58px);line-height:1.14;text-wrap:balance}
 .src{display:block;margin-top:18px;font-family:var(--display);font-style:normal;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mist);opacity:.85}
@@ -166,7 +164,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #act1 .alone{position:absolute;right:7vw;bottom:5vw;width:clamp(250px,26vw,400px);border-left:1px solid rgba(242,207,159,.55);padding-left:clamp(16px,2vw,30px)}
 #act1 .alone p{margin:0 0 20px;font-size:clamp(18px,1.45vw,21px);line-height:1.75;color:var(--mist);font-weight:400}
 #act1 .alone p.last{color:var(--warm)}
-.anim #act1.hushed .crowd{opacity:.45}
+.anim #act1.hushed .crowd{opacity:.45;filter:blur(.7px)}
 @media (max-width:820px){
   #act1 .head{min-height:0;padding-bottom:30px}
   #act1 .wall{position:relative;right:auto;top:auto;width:78%;margin:16px 0 0 auto}
@@ -183,7 +181,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div class="head">
     <span class="label act rv">Act I</span>
     <h2 class="rv slow"><span class="the">The</span>Aftermath</h2>
-    <div class="wall" data-par="-.04" data-rot="2.2"><img src="images/p1_wall_act1.jpg" alt="A stone wall with leaf shadows. Cracks and soot slowly close and fade, as if the wall were being repaired."><svg class="crk" viewBox="0 0 636 380" preserveAspectRatio="none" aria-hidden="true"><g class="hl" transform="translate(2.4 1.6)"><path pathLength="1" d="M40 0L62 52L48 98L88 150L74 205L120 262L108 320L150 380"/><path pathLength="1" d="M420 0L398 46L430 92L404 148L452 196L430 252L480 300L470 380"/><path pathLength="1" d="M0 210L52 198L96 232L150 214L214 256L262 244L330 290"/><path pathLength="1" d="M636 120L552 140L520 120L470 150L420 142"/><path pathLength="1" d="M88 150L130 146L160 170"/><path pathLength="1" d="M404 148L360 160L338 196"/><path pathLength="1" d="M262 244L280 290L262 340"/></g><g class="dk"><path pathLength="1" d="M40 0L62 52L48 98L88 150L74 205L120 262L108 320L150 380"/><path pathLength="1" d="M420 0L398 46L430 92L404 148L452 196L430 252L480 300L470 380"/><path pathLength="1" d="M0 210L52 198L96 232L150 214L214 256L262 244L330 290"/><path pathLength="1" d="M636 120L552 140L520 120L470 150L420 142"/><path pathLength="1" d="M88 150L130 146L160 170"/><path pathLength="1" d="M404 148L360 160L338 196"/><path pathLength="1" d="M262 244L280 290L262 340"/></g></svg><i class="soot"></i><i class="glow"></i></div>
+    <div class="wall" data-par="-.04" data-rot="2.2"><img src="images/p1_wall.jpg" alt="A stone wall with leaf shadows. Cracks and soot slowly close and fade, as if the wall were being repaired."><svg class="crk" viewBox="0 0 636 380" preserveAspectRatio="none" aria-hidden="true"><g class="hl" transform="translate(2.4 1.6)"><path pathLength="1" d="M40 0L62 52L48 98L88 150L74 205L120 262L108 320L150 380"/><path pathLength="1" d="M420 0L398 46L430 92L404 148L452 196L430 252L480 300L470 380"/><path pathLength="1" d="M0 210L52 198L96 232L150 214L214 256L262 244L330 290"/><path pathLength="1" d="M636 120L552 140L520 120L470 150L420 142"/><path pathLength="1" d="M88 150L130 146L160 170"/><path pathLength="1" d="M404 148L360 160L338 196"/><path pathLength="1" d="M262 244L280 290L262 340"/></g><g class="dk"><path pathLength="1" d="M40 0L62 52L48 98L88 150L74 205L120 262L108 320L150 380"/><path pathLength="1" d="M420 0L398 46L430 92L404 148L452 196L430 252L480 300L470 380"/><path pathLength="1" d="M0 210L52 198L96 232L150 214L214 256L262 244L330 290"/><path pathLength="1" d="M636 120L552 140L520 120L470 150L420 142"/><path pathLength="1" d="M88 150L130 146L160 170"/><path pathLength="1" d="M404 148L360 160L338 196"/><path pathLength="1" d="M262 244L280 290L262 340"/></g></svg><i class="soot"></i><i class="glow"></i></div>
     <p class="big rv slow" data-d="400">Hogwarts still smelled faintly of fresh plaster and lingering smoke.<span class="src">Frozen in Ash</span></p>
   </div>
   <div class="cont" id="a1ex">
@@ -215,11 +213,10 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 #act2 .pillar.l{left:0;box-shadow:inset -34px 0 44px rgba(0,0,10,.6)}
 #act2 .pillar.r{right:0;box-shadow:inset 34px 0 44px rgba(0,0,10,.6)}
 @keyframes shaftdrift{from{opacity:.65}to{opacity:1}}
-#act2 .shafts{will-change:opacity}
-#act2 .shafts{animation:shaftdrift 18s ease-in-out infinite alternate;position:absolute;inset:140px 0 0;z-index:1;pointer-events:none;background:linear-gradient(112deg,transparent 14%,rgba(176,196,255,.13) 19%,transparent 27%,transparent 36%,rgba(176,196,255,.09) 41%,transparent 49%,transparent 60%,rgba(176,196,255,.07) 65%,transparent 72%)}
+#act2 .shafts{animation:shaftdrift 18s ease-in-out infinite alternate;position:absolute;inset:140px 0 0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(112deg,transparent 14%,rgba(176,196,255,.13) 19%,transparent 27%,transparent 36%,rgba(176,196,255,.09) 41%,transparent 49%,transparent 60%,rgba(176,196,255,.07) 65%,transparent 72%)}
 #act2 .vign{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 45% 48%,transparent 38%,rgba(0,0,12,.6) 100%)}
 #act2 .bench{position:absolute;left:4vw;top:calc(140px + 19.5vw);width:clamp(320px,42vw,680px);z-index:2;transform:rotate(-1.4deg);box-shadow:0 36px 80px rgba(0,0,10,.7)}
-#act2 .bench img{width:100%;aspect-ratio:1006/505;object-fit:cover}
+#act2 .bench img{width:100%;aspect-ratio:1006/505;object-fit:cover;filter:saturate(.8) brightness(.78)}
 #act2 .bench::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,15,51,.55),rgba(8,15,51,0) 55%)}
 #act2 .t2{position:absolute;left:8.5vw;top:calc(140px + 3.5vw);z-index:7}
 #act2 .act{display:block;color:var(--warm);margin-bottom:8px}
@@ -269,7 +266,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .seal.broken .ha{transform:translate(-34px,18px) rotate(-18deg);opacity:0}
 .seal.broken .hb{transform:translate(32px,24px) rotate(15deg);opacity:0}
 .crane{position:absolute;right:9%;top:-62px;width:clamp(96px,9.5vw,140px);z-index:8;cursor:pointer;opacity:0;transition:opacity 2.4s ease;filter:drop-shadow(0 8px 8px rgba(0,0,10,.45));outline-offset:6px}
-.crane.show{opacity:1;animation:cbob 6s ease-in-out infinite;will-change:transform}
+.crane.show{opacity:1;animation:cbob 6s ease-in-out infinite}
 @keyframes cbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1deg)}}
 .crane.go{cursor:default;animation:cranefly 13s cubic-bezier(.45,.05,.3,1) forwards}
 @keyframes cranefly{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}10%{transform:translate(0,-16px) rotate(-3deg) scale(1.05)}30%{transform:translate(2vw,-8vh) perspective(700px) rotateY(35deg) rotate(-8deg) scale(1.18)}55%{opacity:1;transform:translate(9vw,-17vh) perspective(700px) rotateY(170deg) rotate(-4deg) scale(1.05)}80%{opacity:.7;transform:translate(19vw,-25vh) perspective(700px) rotateY(200deg) rotate(-10deg) scale(.66)}100%{opacity:0;transform:translate(27vw,-31vh) perspective(700px) rotateY(210deg) rotate(-12deg) scale(.4)}}
@@ -300,7 +297,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
   <div class="pillar l"></div><div class="pillar r"></div>
   <div class="shafts"></div><div class="vign"></div>
   <header class="t2"><span class="label act rv">Act II</span><h2 class="rv slow"><span class="the">The</span>Testimony</h2></header>
-  <div class="bench" data-par="-.03" data-rot="-1.4"><img src="images/p2_desk_dim.jpg" alt="A hearing-room desk in cold window light: a stack of parchment records marked Hearing Record, a glass of water, and a quill in an inkwell."></div>
+  <div class="bench" data-par="-.03" data-rot="-1.4"><img src="images/p2_desk.jpg" alt="A hearing-room desk in cold window light: a stack of parchment records marked Hearing Record, a glass of water, and a quill in an inkwell."></div>
   <div class="files" id="record" role="group" aria-label="Hearing record">
     <button class="seal" id="seal" type="button" aria-label="Break the seal on the hearing record">
       <svg viewBox="0 0 120 120" aria-hidden="true"><defs>
@@ -363,12 +360,12 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 .butterfly.go .w{animation:flutter .3s ease-in-out infinite alternate}
 @keyframes flutter{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
 @keyframes hsw{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
-.hang{position:absolute;top:0;left:0;width:100%;height:240px;z-index:2;overflow:visible;contain:layout paint}
+.hang{position:absolute;top:0;left:0;width:100%;height:240px;z-index:2;overflow:visible}
 .hang .th{stroke:#c7d3f2;stroke-opacity:.55;stroke-width:1}
 .hang .bd{fill:url(#bdg)}
 .hang .sw{transform-box:fill-box;transform-origin:50% 0;animation:hsw 7.5s ease-in-out infinite alternate}
-.hang .cr{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center}
-.hang .cr:focus-visible{filter:drop-shadow(0 0 3px #f2cf9f)}
+.hang .cr{cursor:pointer;filter:drop-shadow(0 0 6px rgba(255,255,255,.5));outline:none;transform-box:fill-box;transform-origin:center}
+.hang .cr:focus-visible{filter:drop-shadow(0 0 3px #f2cf9f) drop-shadow(0 0 6px rgba(255,255,255,.5))}
 .hang .cr.free{pointer-events:none;animation:crfree 7s cubic-bezier(.45,.05,.3,1) forwards}
 @keyframes crfree{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}15%{transform:translate(10px,-24px) rotate(-6deg) scale(1.06)}45%{opacity:1;transform:translate(120px,-120px) rotate(-14deg) scale(.9)}80%{opacity:.6;transform:translate(300px,-260px) rotate(-8deg) scale(.6)}100%{opacity:0;transform:translate(430px,-340px) rotate(-14deg) scale(.4)}}
 .calm .hang .sw{animation:none}
@@ -399,7 +396,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
           <linearGradient id="bwp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4e72e6"/><stop offset="1" stop-color="#2a49b8"/></linearGradient>
           <filter id="bsoft"><feGaussianBlur stdDeviation=".25"/></filter>
         </defs>
-        <g class="w">
+        <g class="w" filter="url(#bsoft)">
           <path d="M56 66C48 44 52 20 64 6C77 4 83 22 80 42C78 56 68 66 56 68Z" fill="url(#bwa)" stroke="#070e3c" stroke-width="1.1"/>
           <path d="M55 68C68 64 84 70 88 86C90 101 76 112 62 108C50 104 47 84 55 68Z" fill="url(#bwa)" stroke="#070e3c" stroke-width="1.1"/>
           <g fill="url(#bwp)" stroke="#070e3c" stroke-width=".7">
@@ -488,7 +485,7 @@ canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z
 <style>
 #reader{position:fixed;inset:0;z-index:100;background:var(--ivory);color:#141b45;overflow-y:auto;display:none}
 #reader.open{display:block}
-#reader .top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(20px,4vw);background:rgba(241,236,228,.97);border-bottom:1px solid rgba(23,40,106,.2)}
+#reader .top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(20px,4vw);background:rgba(241,236,228,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(23,40,106,.2)}
 #reader .top .mark{font-family:var(--display);font-style:italic;font-size:18px;color:var(--indigo)}
 #reader .top button{background:none;border:1px solid var(--indigo);color:var(--indigo);border-radius:999px;padding:8px 20px;cursor:pointer;font-family:var(--display);font-size:12px;letter-spacing:.24em;text-transform:uppercase}
 #reader{--rs:1}
@@ -735,7 +732,7 @@ $('#begin-mute').addEventListener('click',function(){begin(false)});
   function wipe(e){ var r=veil.getBoundingClientRect(), x=(e.clientX-r.left)/2, y=(e.clientY-r.top)/2, R=Math.max(34,Math.min(72,vw/11)); vc.globalCompositeOperation='destination-out'; var g=vc.createRadialGradient(x,y,0,x,y,R); g.addColorStop(0,'rgba(0,0,0,.95)'); g.addColorStop(.6,'rgba(0,0,0,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); vc.fillStyle=g; vc.beginPath(); vc.arc(x,y,R,0,6.283); vc.fill() }
   veil.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse'||e.buttons) wipe(e) });
   veil.addEventListener('pointerdown',wipe);
-  size(); var vt; window.addEventListener('resize',function(){ clearTimeout(vt); vt=setTimeout(size,200) }); setTimeout(function(){ veil.classList.add('gone') },10000);
+  size(); window.addEventListener('resize',size); setTimeout(function(){ veil.classList.add('gone') },10000);
 })();
 
 /* ---------- reveal on scroll ---------- */
@@ -748,10 +745,6 @@ if(hasIO && !reduce){
   // safety: never leave text hidden if observers stall
   setTimeout(function(){ if(!ioFired) document.documentElement.classList.remove('anim') },3500);
 }
-
-
-/* ---------- performance: pause CSS animation in sections that are off screen ---------- */
-if(hasIO){ var pio=new IntersectionObserver(function(es){ es.forEach(function(e){ e.target.classList.toggle('paused',!e.isIntersecting) }) },{rootMargin:'120px 0px'}); $$('section').forEach(function(s){ pio.observe(s) }) }
 
 /* ---------- act detection + nav + sound scenes ---------- */
 var scenes=$$('section[data-scene]'), navBtns=$$('.bar nav button'), curId='';
@@ -798,8 +791,8 @@ if(hasIO && !reduce && lil){ new IntersectionObserver(function(es,o){ es.forEach
 
 
 /* ---------- act III: hold the bouquet ---------- */
-var zoomEl=$('#act3 .zoom'), act3=$('#act3'), hEls=[$('#act3 .zoom'),$('#act3 .plate .pic'),$('#act3 .vig')], hv=0, holding=false, hraf=0, hlast=0;
-function hstep(now){ var dt=Math.max(0,Math.min(.25,(now-hlast)/1000||.016)); hlast=now; hv=Math.max(0,Math.min(1,hv+(holding?dt/3.6:-dt/1.8))); var hs=hv.toFixed(3); hEls.forEach(function(el){ el.style.setProperty('--h',hs) }); window.__boost=hv; Sound.weight(hv); if(holding||hv>0) hraf=requestAnimationFrame(hstep); else hraf=0 }
+var zoomEl=$('#act3 .zoom'), act3=$('#act3'), hv=0, holding=false, hraf=0, hlast=0;
+function hstep(now){ var dt=Math.max(0,Math.min(.25,(now-hlast)/1000||.016)); hlast=now; hv=Math.max(0,Math.min(1,hv+(holding?dt/3.6:-dt/1.8))); act3.style.setProperty('--h',hv.toFixed(3)); window.__boost=hv; Sound.weight(hv); if(holding||hv>0) hraf=requestAnimationFrame(hstep); else hraf=0 }
 function hold(on){ if(reduce) return; holding=on; if(on&&!hraf){ hlast=performance.now(); hraf=requestAnimationFrame(hstep) } }
 if(zoomEl){
   zoomEl.addEventListener('pointerdown',function(e){ e.preventDefault(); try{ zoomEl.setPointerCapture(e.pointerId) }catch(x){} hold(true) });
@@ -814,43 +807,35 @@ $$('.hang .cr').forEach(function(c){ function rel(){ if(c.classList.contains('fr
   c.addEventListener('click',rel); c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rel() } }) });
 
 /* ---------- parallax ---------- */
-var pars=$$('[data-par]'), tick=false, noPar=window.matchMedia('(max-width:860px), (pointer:coarse)').matches;
-function par(){ tick=false; var vh=window.innerHeight, jobs=[];
-  for(var i=0;i<pars.length;i++){ var el=pars[i], k=parseFloat(el.getAttribute('data-par'))||0; if(!k) continue; var r=el.getBoundingClientRect(); if(r.bottom<-200||r.top>vh+200) continue; jobs.push([el,k,r.top+r.height/2]) }
-  for(i=0;i<jobs.length;i++){ var j=jobs[i], rot=j[0].getAttribute('data-rot'); j[0].style.transform=(rot?'rotate('+rot+'deg) ':'')+'translate3d(0,'+Math.round((j[2]-vh/2)*j[1])+'px,0)' } }
-if(!reduce&&!noPar){ window.addEventListener('scroll',function(){ if(!tick){tick=true;requestAnimationFrame(par)} },{passive:true}); par() }
+var pars=$$('[data-par]'), inner=$$('[data-par-inner]'), tick=false;
+function par(){ tick=false; var vh=window.innerHeight;
+  pars.forEach(function(el){ var k=parseFloat(el.getAttribute('data-par'))||0; if(!k) return; var r=el.getBoundingClientRect(); if(r.bottom<-200||r.top>vh+200) return; var rot=el.getAttribute('data-rot'); el.style.transform=(rot?'rotate('+rot+'deg) ':'')+'translate3d(0,'+Math.round(((r.top+r.height/2)-vh/2)*k)+'px,0)' });
+  inner.forEach(function(el){ var k=parseFloat(el.getAttribute('data-par-inner'))||0, p=el.parentNode.getBoundingClientRect(); if(p.bottom<0||p.top>vh) return; el.style.transform='translate3d(0,'+Math.round(((p.top+p.height/2)-vh/2)*k)+'px,0)' }) }
+if(!reduce){ window.addEventListener('scroll',function(){ if(!tick){tick=true;requestAnimationFrame(par)} },{passive:true}); par() }
 
 /* ---------- canvases: dust and petals ---------- */
 function fx(cv){
-  var kind=cv.getAttribute('data-fx'), c=cv.getContext('2d'), w=0,h=0, dpr=kind==='dust'?1:Math.min(window.devicePixelRatio||1,1.5), ps=[], visible=false, last=0, lastDraw=0, small=window.innerWidth<860, spr=null, sprDot=null, sprGlow=null;
-  function size(){ var r=cv.parentNode.getBoundingClientRect(); w=r.width; h=r.height; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); c.setTransform(dpr,0,0,dpr,0,0) }
-  function off(cw,ch){ var o=document.createElement('canvas'); o.width=Math.ceil(cw*2); o.height=Math.ceil(ch*2); var x=o.getContext('2d'); x.scale(2,2); return [o,x] }
-  function build(){
-    if(kind==='dust'){ var g=off(40,40), x=g[1], rg=x.createRadialGradient(20,20,0,20,20,20); rg.addColorStop(0,'rgba(248,226,188,1)'); rg.addColorStop(1,'rgba(248,226,188,0)'); x.fillStyle=rg; x.fillRect(0,0,40,40); sprGlow=g[0];
-      var d=off(8,8); x=d[1]; x.fillStyle='rgb(246,222,180)'; x.beginPath(); x.arc(4,4,3.4,0,6.283); x.fill(); sprDot=d[0] }
-    else { spr=[]; var S=[9,13.5,18], B=[1.4,.8,.1], G=[0,3.5,6];
-      for(var bi=0;bi<3;bi++){ spr[bi]=[]; for(var wi=0;wi<2;wi++){ spr[bi][wi]=[]; for(var ki=0;ki<2;ki++){
-        var s=S[bi], k=ki?.2:-.2, pad=Math.ceil(B[bi]*2.5+G[bi]+4), cw=Math.ceil(2*(s*.75+pad)), ch=Math.ceil(2*(s+pad)), o=off(cw,ch), x=o[1], warm=!!wi;
-        x.translate(cw/2,ch/2); if('filter' in x&&B[bi]>0) x.filter='blur('+B[bi]+'px)'; x.shadowColor='rgba(255,255,255,.5)'; x.shadowBlur=G[bi];
-        var gr=x.createLinearGradient(0,-s,0,s); gr.addColorStop(0,warm?'#f6e2bf':'#fbf8f1'); gr.addColorStop(.55,'#e9ecf7'); gr.addColorStop(1,warm?'#e8c796':'#c3cdea'); x.fillStyle=gr;
-        x.beginPath(); x.moveTo(0,-s); x.bezierCurveTo(s*(.58+k),-s*.52,s*(.5+k),s*.5,s*k*.4,s*.97); x.bezierCurveTo(-s*(.46-k),s*.55,-s*(.58-k),-s*.5,0,-s); x.fill();
-        x.shadowBlur=0; x.strokeStyle='rgba(120,138,196,.35)'; x.lineWidth=.7; x.beginPath(); x.moveTo(0,-s*.7); x.lineTo(0,s*.7); x.stroke();
-        spr[bi][wi][ki]={c:o[0],w:cw,h:ch,s:s} } } } } }
-  function mk(){ ps=[]; var n=kind==='dust'?Math.round(Math.min(small?18:44,w/30)):Math.round(Math.min(small?7:14,w/90));
+  var kind=cv.getAttribute('data-fx'), c=cv.getContext('2d'), w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2), ps=[], visible=false, last=0;
+  function size(){ var r=cv.parentNode.getBoundingClientRect(); w=r.width; h=r.height; cv.width=w*dpr; cv.height=h*dpr; c.setTransform(dpr,0,0,dpr,0,0) }
+  function mk(){ ps=[]; var n=kind==='dust'?Math.round(Math.min(90,w/16)):Math.round(Math.min(18,w/80));
     for(var i=0;i<n;i++){ if(kind==='dust') ps.push({x:Math.random()*w,y:Math.random()*h,r:.5+Math.pow(Math.random(),2.6)*3.6,a:.14+Math.random()*.5,vx:-4+Math.random()*8,vy:-6+Math.random()*7,ph:Math.random()*6.28,sp:.2+Math.random()*.5});
-      else { var d=Math.random(); ps.push({x:Math.random()*w,y:Math.random()*h,d:d,s:7+d*12,b:d<.33?0:d<.66?1:2,vy:10+d*18,ph:Math.random()*6.28,sp:.25+Math.random()*.4,rot:Math.random()*6.28,vr:(Math.random()-.5)*.7,tilt:Math.random()*6.28,curl:Math.random()>.5?1:0,warm:Math.random()>.78?1:0}) } } }
-  function petal(p){ var sp=spr[p.b][p.warm][p.curl]; if(p.x<-40||p.x>w+40) return; var f=p.s/sp.s; c.save(); c.translate(p.x,p.y); c.rotate(p.rot); c.scale(f*(.55+.45*Math.abs(Math.cos(p.tilt))),f); c.globalAlpha=.42+.4*p.d; c.drawImage(sp.c,-sp.w/2,-sp.h/2,sp.w,sp.h); c.restore() }
-  function draw(ts){ if(!visible) return; requestAnimationFrame(draw); if(ts-lastDraw<32) return; var dt=Math.min(.1,(ts-last)/1000||.033); last=ts; lastDraw=ts; c.clearRect(0,0,w,h);
-    if(kind==='dust'){ var bx=w*.82, tn=Math.tan(.31), iw=1/(w*.14);
-      for(var i=0;i<ps.length;i++){ var p=ps[i]; p.ph+=p.sp*dt; p.x+=(p.vx+Math.sin(p.ph)*6)*dt; p.y+=(p.vy+Math.cos(p.ph*.8)*4)*dt; if(p.x<-10)p.x=w+10; if(p.x>w+10)p.x=-10; if(p.y<-10)p.y=h+10; if(p.y>h+10)p.y=-10;
-        var q=(p.x-(bx-p.y*tn))*iw, lit=Math.exp(-q*q), al=Math.min(.9,p.a*(.25+lit*1.5)), rr=p.r*(1+lit*.4);
-        c.globalAlpha=rr>1.9?al*.8:al; if(rr>1.9){ var s2=rr*4.4; c.drawImage(sprGlow,p.x-s2/2,p.y-s2/2,s2,s2) } else { var s3=rr*2.35; c.drawImage(sprDot,p.x-s3/2,p.y-s3/2,s3,s3) } }
-      c.globalAlpha=1 }
-    else { var boost=1+(window.__boost||0)*2.4; for(var j=0;j<ps.length;j++){ var P=ps[j]; P.ph+=P.sp*dt; P.y+=P.vy*dt*(.8+.3*Math.sin(P.ph*1.7))*boost; P.x+=(Math.sin(P.ph)*18+6)*dt; P.rot+=P.vr*dt; P.tilt+=.6*dt; if(P.y>h+30){P.y=-30;P.x=Math.random()*w} petal(P) } } }
-  size(); build(); mk();
-  if(reduce){ visible=true; draw(100); visible=false; return }
+      else { var d=Math.random(); ps.push({x:Math.random()*w,y:Math.random()*h,d:d,s:7+d*12,vy:10+d*18,ph:Math.random()*6.28,sp:.25+Math.random()*.4,rot:Math.random()*6.28,vr:(Math.random()-.5)*.7,tilt:Math.random()*6.28,curl:(Math.random()-.5)*.5,warm:Math.random()>.78}) } } }
+  function petal(p){ var s=p.s; c.save(); c.translate(p.x,p.y); c.rotate(p.rot); c.scale(.55+.45*Math.abs(Math.cos(p.tilt)),1);
+    if('filter' in c) c.filter='blur('+(1.6*(1-p.d)).toFixed(2)+'px)';
+    c.globalAlpha=.42+.4*p.d; c.shadowColor='rgba(255,255,255,.5)'; c.shadowBlur=7*p.d;
+    var g=c.createLinearGradient(0,-s,0,s); g.addColorStop(0,p.warm?'#f6e2bf':'#fbf8f1'); g.addColorStop(.55,'#e9ecf7'); g.addColorStop(1,p.warm?'#e8c796':'#c3cdea'); c.fillStyle=g;
+    var k=p.curl; c.beginPath(); c.moveTo(0,-s); c.bezierCurveTo(s*(.58+k),-s*.52,s*(.5+k),s*.5,s*k*.4,s*.97); c.bezierCurveTo(-s*(.46-k),s*.55,-s*(.58-k),-s*.5,0,-s); c.fill();
+    c.shadowBlur=0; c.strokeStyle='rgba(120,138,196,.35)'; c.lineWidth=.7; c.beginPath(); c.moveTo(0,-s*.7); c.lineTo(0,s*.7); c.stroke(); c.restore() }
+  function draw(ts){ if(!visible){return} requestAnimationFrame(draw); var dt=Math.min(.05,(ts-last)/1000||.016); last=ts; c.clearRect(0,0,w,h);
+    if(kind==='dust'){ var bx=w*.82, ang=.31;
+      ps.forEach(function(p){ p.ph+=p.sp*dt; p.x+=(p.vx+Math.sin(p.ph)*6)*dt; p.y+=(p.vy+Math.cos(p.ph*.8)*4)*dt; if(p.x<-10)p.x=w+10; if(p.x>w+10)p.x=-10; if(p.y<-10)p.y=h+10; if(p.y>h+10)p.y=-10;
+        var dist=Math.abs(p.x-(bx-p.y*Math.tan(ang))), lit=Math.exp(-Math.pow(dist/(w*.14),2));
+        var al=Math.min(.9,p.a*(.25+lit*1.5)), rr=p.r*(1+lit*.4); if(rr>1.9){ var g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,rr*2.2); g.addColorStop(0,'rgba(248,226,188,'+al*.8+')'); g.addColorStop(1,'rgba(248,226,188,0)'); c.fillStyle=g; c.fillRect(p.x-rr*2.2,p.y-rr*2.2,rr*4.4,rr*4.4) } else { c.beginPath(); c.fillStyle='rgba(246,222,180,'+al+')'; c.arc(p.x,p.y,rr,0,6.283); c.fill() } }) }
+    else { ps.forEach(function(p){ p.ph+=p.sp*dt; p.y+=p.vy*dt*(.8+.3*Math.sin(p.ph*1.7))*(1+(window.__boost||0)*2.4); p.x+=(Math.sin(p.ph)*18+6)*dt; p.rot+=p.vr*dt; p.tilt+=.6*dt; if(p.y>h+30){p.y=-30;p.x=Math.random()*w} petal(p) }) } }
+  size(); mk();
+  if(reduce){ visible=true; draw(0); visible=false; return }
   new IntersectionObserver(function(es){ es.forEach(function(e){ var v=e.isIntersecting; if(v&&!visible){ visible=true; last=performance.now(); requestAnimationFrame(draw) } else if(!v){ visible=false } }) },{threshold:0}).observe(cv.parentNode);
-  var rt; window.addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){ size(); mk() },200) });
+  window.addEventListener('resize',function(){ size(); mk() });
 }
 $$('canvas.fx').forEach(fx);
 
