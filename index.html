@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frozen in Ash</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Playfair+Display:ital,wght@0,400..700;1,400..700&display=swap">
+<style>
+/* Design plan: a printed literary zine in cyanotype blue. Indigo paper, ivory type, one warm light.
+   Layout idea: asymmetric editorial spreads; type overlaps painted crops; three acts move from heavy dark to open light. */
+:root{
+  --ink:#0b1540; --indigo:#17286a; --indigo2:#263c85; --steel:#6a80bd; --mist:#b9c4e6;
+  --ivory:#f1ece4; --warm:#f2cf9f; --paper:#ece6da;
+  --display:'Playfair Display','Didot','Bodoni 72',Georgia,serif;
+  --text:'EB Garamond','Iowan Old Style',Georgia,serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--indigo);color:var(--ivory);font-family:var(--text);font-size:21px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+.calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* paper grain over everything */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.11;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.label{font-family:var(--display);font-size:12px;letter-spacing:.34em;text-transform:uppercase;font-weight:500}
+.rule{height:1px;background:currentColor;opacity:.35;border:0;margin:0}
+
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:80;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(18px,3vw);
+  background:rgba(11,21,64,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid rgba(185,196,230,.18)}
+.bar .mark{font-family:var(--display);font-style:italic;font-size:18px;letter-spacing:.01em}
+.bar nav{display:flex;gap:clamp(10px,2vw,26px);align-items:center}
+.bar nav button{background:none;border:0;padding:6px 2px;cursor:pointer;color:var(--mist);opacity:.8}
+.bar nav button[aria-current="true"]{color:var(--ivory);opacity:1;border-bottom:1px solid var(--warm)}
+#snd{display:flex;align-items:center;gap:8px;border:1px solid rgba(185,196,230,.45);border-radius:999px;background:none;padding:6px 14px;cursor:pointer}
+#snd .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+#snd .eq i{width:2px;background:var(--warm);height:4px;display:block}
+#snd[aria-pressed="true"] .eq i{animation:eq 1.1s ease-in-out infinite}
+#snd[aria-pressed="true"] .eq i:nth-child(2){animation-delay:.25s}
+#snd[aria-pressed="true"] .eq i:nth-child(3){animation-delay:.5s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+@media (max-width:700px){.bar nav{display:none}}
+
+/* reveal system: hidden state only when script is running */
+.anim .rv{opacity:0;transform:translateY(22px);transition:opacity 1.4s ease,transform 1.4s ease}
+.anim .rv.in{opacity:1;transform:none}
+.anim .rv.slow{transition-duration:2.4s}
+
+section{position:relative;overflow:hidden}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="cp" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" values="0 0 0 0 .42  0 0 0 0 .48  0 0 0 0 .62  0 0 0 .34 0" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in" result="gi"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="gi"/></feMerge></filter>
+        <linearGradient id="cl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf7"/><stop offset="1" stop-color="#ece8dd"/></linearGradient>
+        <linearGradient id="cs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4d9ec"/><stop offset="1" stop-color="#aeb8d8"/></linearGradient></defs><symbol id="crn" viewBox="0 0 220 150"><g filter="url(#cp)">
+          <g><polygon points="108,72 124,8 160,56" fill="#b6c0de"/><polygon points="108,72 124,8 126,62" fill="#d3daee"/></g>
+          <polygon points="138,92 192,48 200,56 148,104" fill="#c3cbe5"/><polygon points="138,92 192,48 150,86" fill="#f1eee6"/>
+          <polygon points="84,90 40,40 52,36 98,80" fill="#dce1f1"/><polygon points="84,90 40,40 28,48 46,32" fill="#f6f2ea"/><polygon points="40,40 28,48 46,32" fill="#8d9bc6"/>
+          <polygon points="80,92 110,70 110,96" fill="url(#cl)"/>
+          <polygon points="110,70 142,92 110,96" fill="#e0e4f3"/>
+          <polygon points="142,92 110,116 110,96" fill="url(#cs)"/>
+          <polygon points="80,92 110,116 110,96" fill="#cdd4e9"/>
+          <g><polygon points="102,78 204,16 182,64 124,92" fill="#f8f5ee"/><polygon points="102,78 204,16 124,92" fill="#fffdf9"/><polygon points="204,16 182,64 124,92" fill="#dfe3f2"/><polygon points="102,78 124,92 112,98" fill="#c4cbe4"/></g>
+          <g fill="none" stroke="#7f8dbb" stroke-width=".8" stroke-opacity=".6" stroke-linejoin="round"><path d="M80 92L110 70L142 92L110 116Z"/><path d="M110 70V116M80 92H142"/><path d="M204 16L124 92M102 78L182 64"/><path d="M84 90L98 80M138 92L148 104"/></g>
+        </g></symbol></svg>
+
+<header class="bar">
+  <span class="mark">Frozen in Ash</span>
+  <nav aria-label="Sections">
+    <button data-go="prologue" class="label" aria-current="true">Prologue</button>
+    <button data-go="act1" class="label">I</button>
+    <button data-go="act2" class="label">II</button>
+    <button data-go="act3" class="label">III</button>
+    <button data-go="read" class="label">Read</button>
+  </nav>
+  <button id="snd" class="label" aria-pressed="false" aria-label="Sound"><span class="eq"><i></i><i></i><i></i></span><span id="sndtxt">Sound off</span></button>
+</header>
+<main>
+
+<!-- PROLOGUE -->
+<style>
+#prologue{min-height:clamp(700px,54vw,900px);background:radial-gradient(110% 100% at 80% 8%,#2c4596 0%,var(--indigo) 48%,var(--ink) 100%)}
+#prologue .shard{position:absolute;left:2.5vw;top:96px;width:clamp(190px,21vw,330px);z-index:2;transform:rotate(-5deg);box-shadow:0 22px 50px rgba(3,8,30,.5)}
+#prologue .shard img{width:100%;aspect-ratio:636/380;object-fit:cover;filter:saturate(.85) brightness(.82)}
+#prologue .shard::before{content:"";position:absolute;left:38%;top:-14px;width:34%;height:26px;background:rgba(241,236,228,.82);transform:rotate(3deg);z-index:3}
+#prologue .win{position:absolute;right:6vw;top:66px;width:clamp(250px,38vw,540px);aspect-ratio:400/560;z-index:3;transform:rotate(2.2deg);box-shadow:0 46px 100px rgba(3,8,30,.6)}
+#prologue .win img{width:100%;height:100%;object-fit:cover}
+#prologue .win::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(23,40,106,.92) 0,rgba(23,40,106,.55) 22%,rgba(23,40,106,0) 46%),linear-gradient(200deg,rgba(242,207,159,.26),transparent 45%)}
+@keyframes beamdrift{from{opacity:.78;transform:rotate(18deg) translateX(0)}to{opacity:1;transform:rotate(17deg) translateX(-2vw)}}
+#prologue .beam{animation:beamdrift 16s ease-in-out infinite alternate;position:absolute;top:-10%;right:8%;width:46%;height:130%;background:linear-gradient(180deg,rgba(242,207,159,.3),rgba(242,207,159,0) 78%);transform:rotate(18deg);transform-origin:top right;filter:blur(26px);mix-blend-mode:screen;z-index:4;pointer-events:none}
+#prologue .hair{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#prologue h1{position:absolute;left:3vw;bottom:clamp(96px,8.5vw,130px);margin:0;z-index:5;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(82px,21vw,330px);line-height:.84;letter-spacing:-.03em}
+#prologue h1 .fr{display:block}
+#prologue h1 .ln2{display:block;white-space:nowrap}
+#prologue h1 .in{font-size:.46em;color:var(--warm);margin:0 .12em 0 clamp(20px,7.5vw,120px);letter-spacing:0;vertical-align:.1em}
+#prologue .tab{position:absolute;left:51vw;top:calc(66px + 41vw);z-index:7;margin:0;background:var(--ivory);color:var(--ink);padding:10px 20px 9px;transform:rotate(-3deg);box-shadow:0 14px 30px rgba(3,8,30,.45);font-family:var(--display);font-style:italic;font-size:clamp(15px,1.5vw,22px)}
+#prologue .vert{position:absolute;right:1.7vw;top:96px;z-index:7;margin:0;writing-mode:vertical-rl;color:var(--ivory);opacity:.85}
+#veil{position:absolute;inset:0;width:100%;height:100%;z-index:6;touch-action:pan-y;cursor:crosshair;transition:opacity 3.5s ease}
+#veil.gone{opacity:0;pointer-events:none}
+.calm #veil{display:none}
+#gate{position:absolute;left:3vw;bottom:26px;z-index:8;display:flex;gap:14px;flex-wrap:wrap}
+.btn{border:1px solid var(--mist);background:none;color:var(--ivory);padding:13px 26px;border-radius:999px;cursor:pointer;font-family:var(--display);font-size:13px;letter-spacing:.24em;text-transform:uppercase;transition:background .3s,color .3s}
+.btn:hover{background:var(--ivory);color:var(--ink)}
+.btn.solid{background:var(--ivory);color:var(--ink);border-color:var(--ivory)}
+.btn.solid:hover{background:var(--warm);border-color:var(--warm)}
+#scrollhint{display:none;position:absolute;left:3vw;bottom:34px;z-index:8;margin:0;color:var(--mist)}
+@media (max-width:760px){
+  #prologue{min-height:0;padding:84px 18px 150px;display:flex;flex-direction:column}
+  #prologue .shard{display:none}
+  #prologue .win{position:relative;right:auto;top:auto;width:66%;margin:0 0 0 auto}
+  #prologue h1{position:relative;left:auto;bottom:auto;margin:-18vw 0 0 -2px;font-size:25vw}
+  #prologue .tab{position:relative;left:auto;top:auto;align-self:flex-start;margin:20px 0 0 4px}
+  #prologue .vert{display:none}
+  #gate{left:18px;bottom:30px}
+  #scrollhint{left:18px}
+}
+</style>
+<section id="prologue" data-scene="cover" aria-label="Prologue">
+  <canvas class="fx" data-fx="dust"></canvas>
+  <div class="beam"></div>
+  <div class="shard" data-par="-.05" data-rot="-5"><img src="images/p1_wall.jpg" alt="A stone wall with leaf shadows, cut from the painted artwork."></div>
+  <div class="win" data-par=".07" data-rot="2.2"><img src="images/p1_window.jpg" alt="A tall pale-blue window looking out at the towers of a castle, painted in blue ink and warm light."></div>
+  <svg class="hair" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 640C300 470 700 760 1180 420S1380 250 1470 300" fill="none" stroke="#f1ece4" stroke-opacity=".5" stroke-width="1.1"/></svg>
+  <h1 aria-label="Frozen in Ash"><span class="fr" aria-hidden="true">Frozen</span><span class="ln2" aria-hidden="true"><span class="in">in</span><span class="ash">Ash</span></span></h1>
+  <canvas id="veil" aria-hidden="true"></canvas>
+  <p class="tab">September, 1998.</p>
+  <p class="vert label">A Fanfiction by Ma Sijing</p>
+  <div id="gate">
+    <button class="btn solid" id="begin-snd">Begin with sound</button>
+    <button class="btn" id="begin-mute">Begin in silence</button>
+  </div>
+  <p id="scrollhint" class="label">Scroll</p>
+</section>
+
+<!-- ACT I -->
+<style>
+#act1{background:linear-gradient(180deg,var(--ink) 0,#1b2e73 10%,#22388a 100%);padding:130px 0 150px}
+#act1 .head{position:relative;min-height:clamp(520px,45vw,760px);padding:0 6vw}
+#act1 .act{display:block;color:var(--warm);margin-bottom:6px;position:relative;z-index:3}
+#act1 h2{position:relative;z-index:3;margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(58px,12.6vw,200px);line-height:.88;letter-spacing:-.025em}
+#act1 h2 .the{display:block;margin-left:clamp(0px,2vw,30px);font-size:.52em;color:var(--warm)}
+#act1 .wall{position:absolute;right:2vw;top:2vw;width:clamp(260px,40vw,610px);z-index:1;transform:rotate(2.2deg);box-shadow:0 30px 70px rgba(3,8,30,.5)}
+#act1 .wall img{width:100%;aspect-ratio:636/380;object-fit:cover;filter:saturate(.9) brightness(.88)}
+#act1 .wall{--m:1}
+#act1 .wall .crk{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+#act1 .wall .crk path{fill:none;stroke-linejoin:miter;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:calc(var(--m) * 1)}
+#act1 .wall .crk .dk path{stroke:#0a1235;stroke-width:3.2;stroke-opacity:.88}
+#act1 .wall .crk .hl path{stroke:#f3e6d0;stroke-width:1.4;stroke-opacity:.45}
+#act1 .wall .soot{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 18% 85%,rgba(4,7,24,.75),transparent 55%),radial-gradient(ellipse at 88% 18%,rgba(4,7,24,.6),transparent 52%),radial-gradient(ellipse at 52% 50%,rgba(4,7,24,.3),transparent 60%);opacity:calc((1 - var(--m)) * .95)}
+#act1 .wall .glow{position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(circle at 72% 28%,rgba(242,207,159,.55),transparent 62%);opacity:calc(var(--m) * .75)}
+#act1 .wall::after{z-index:2;content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(27,46,115,.95) 0,rgba(27,46,115,.5) 30%,rgba(27,46,115,0) 62%)}
+#act1 .big{position:absolute;left:14vw;top:clamp(300px,27vw,440px);z-index:3;margin:0;max-width:20ch;font-family:var(--display);font-style:italic;font-size:clamp(28px,3.7vw,58px);line-height:1.14;text-wrap:balance}
+.src{display:block;margin-top:18px;font-family:var(--display);font-style:normal;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mist);opacity:.85}
+#act1 .cont{position:relative;min-height:clamp(600px,56vw,860px);margin-top:clamp(10px,3vw,50px)}
+#act1 .crowd{position:absolute;inset:0;-webkit-mask-image:radial-gradient(circle at 82% 82%,transparent 0,transparent 19vw,#000 31vw);mask-image:radial-gradient(circle at 82% 82%,transparent 0,transparent 19vw,#000 31vw);transition:opacity 2s,filter 2s}
+.frag{position:absolute;left:var(--x);top:var(--y);margin:0;font-family:var(--display);font-style:italic;font-weight:500;line-height:.92;font-size:clamp(var(--min),var(--s),var(--max));transform:rotate(var(--r));color:var(--c,var(--ivory));width:var(--w,auto);letter-spacing:-.015em}
+.frag.rm{font-family:var(--text);font-style:normal;font-weight:400;letter-spacing:0;line-height:1.1}
+#act1 .alone{position:absolute;right:7vw;bottom:5vw;width:clamp(250px,26vw,400px);border-left:1px solid rgba(242,207,159,.55);padding-left:clamp(16px,2vw,30px)}
+#act1 .alone p{margin:0 0 20px;font-size:clamp(18px,1.45vw,21px);line-height:1.75;color:var(--mist);font-weight:400}
+#act1 .alone p.last{color:var(--warm)}
+.anim #act1.hushed .crowd{opacity:.45;filter:blur(.7px)}
+@media (max-width:820px){
+  #act1 .head{min-height:0;padding-bottom:30px}
+  #act1 .wall{position:relative;right:auto;top:auto;width:78%;margin:16px 0 0 auto}
+  #act1 h2{margin-bottom:-8vw}
+  #act1 .big{position:relative;left:auto;top:auto;margin-top:22px}
+  #act1 .cont{min-height:0;padding:20px 18px 0}
+  #act1 .crowd{position:relative;-webkit-mask-image:none;mask-image:none;display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px;margin-bottom:60px}
+  .frag{position:relative;left:auto;top:auto;font-size:calc(var(--min)*1.25);width:auto;line-height:1.08;padding:4px 0}
+  #act1 .alone{position:relative;right:auto;bottom:auto;width:auto;margin:0 6% 0 auto;max-width:340px}
+}
+</style>
+<section id="act1" data-scene="act1" aria-label="Act I, The Aftermath">
+  <canvas class="fx" data-fx="dust"></canvas>
+  <div class="head">
+    <span class="label act rv">Act I</span>
+    <h2 class="rv slow"><span class="the">The</span>Aftermath</h2>
+    <div class="wall" data-par="-.04" data-rot="2.2"><img src="images/p1_wall.jpg" alt="A stone wall with leaf shadows. Cracks and soot slowly close and fade, as if the wall were being repaired."><svg class="crk" viewBox="0 0 636 380" preserveAspectRatio="none" aria-hidden="true"><g class="hl" transform="translate(2.4 1.6)"><path pathLength="1" d="M40 0L62 52L48 98L88 150L74 205L120 262L108 320L150 380"/><path pathLength="1" d="M420 0L398 46L430 92L404 148L452 196L430 252L480 300L470 380"/><path pathLength="1" d="M0 210L52 198L96 232L150 214L214 256L262 244L330 290"/><path pathLength="1" d="M636 120L552 140L520 120L470 150L420 142"/><path pathLength="1" d="M88 150L130 146L160 170"/><path pathLength="1" d="M404 148L360 160L338 196"/><path pathLength="1" d="M262 244L280 290L262 340"/></g><g class="dk"><path pathLength="1" d="M40 0L62 52L48 98L88 150L74 205L120 262L108 320L150 380"/><path pathLength="1" d="M420 0L398 46L430 92L404 148L452 196L430 252L480 300L470 380"/><path pathLength="1" d="M0 210L52 198L96 232L150 214L214 256L262 244L330 290"/><path pathLength="1" d="M636 120L552 140L520 120L470 150L420 142"/><path pathLength="1" d="M88 150L130 146L160 170"/><path pathLength="1" d="M404 148L360 160L338 196"/><path pathLength="1" d="M262 244L280 290L262 340"/></g></svg><i class="soot"></i><i class="glow"></i></div>
+    <p class="big rv slow" data-d="400">Hogwarts still smelled faintly of fresh plaster and lingering smoke.<span class="src">Frozen in Ash</span></p>
+  </div>
+  <div class="cont" id="a1ex">
+    <div class="crowd" aria-label="Voices from the Great Hall">
+      <p class="frag" data-par=".03" data-rot="-4" style="--x:2%;--y:1%;--s:11vw;--min:64px;--max:176px;--r:-4deg">“Potter!</p>
+      <p class="frag" data-par="-.05" data-rot="2" style="--x:31%;--y:6%;--s:4.1vw;--min:26px;--max:64px;--r:2deg;--w:30vw">Could you sign this for me?</p>
+      <p class="frag" data-par=".06" data-rot="-2" style="--x:6%;--y:31%;--s:3.5vw;--min:24px;--max:56px;--r:-2deg;--c:var(--mist);--w:34vw">Right on the front page?”</p>
+      <p class="frag" data-par="-.08" data-rot="5" style="--x:46%;--y:21%;--s:7.4vw;--min:44px;--max:118px;--r:5deg;--c:var(--warm)">Thank you!</p>
+      <p class="frag" data-par=".05" data-rot="-3" style="--x:17%;--y:46%;--s:5.2vw;--min:32px;--max:84px;--r:-3deg;--w:40vw">You’re brilliant!”</p>
+      <p class="frag" data-par="-.03" data-rot="0" style="--x:66%;--y:5%;--s:2.8vw;--min:22px;--max:44px;--r:0deg;--c:var(--mist)">“No problem.”</p>
+      <p class="frag rm" data-par=".04" data-rot="-1" style="--x:3%;--y:66%;--s:2.1vw;--min:20px;--max:30px;--r:-1deg;--c:var(--mist);--w:24vw">Another student was already waiting behind them.</p>
+      <p class="frag rm" data-par="-.06" data-rot="1.5" style="--x:38%;--y:56%;--s:2.1vw;--min:20px;--max:30px;--r:1.5deg;--w:25vw">Harry smiled, took the offered quill, and signed.</p>
+    </div>
+    <div class="alone">
+      <p class="rv slow">The doors closed behind him. The corridor was cool and almost empty.</p>
+      <p class="rv slow" data-d="500">Harry stopped beside a stone pillar and rubbed his eyes beneath his glasses.</p>
+      <p class="last rv slow" data-d="1000">Somewhere behind the wall, workmen were repairing a damaged staircase, and the distant tapping of their tools carried through the stone.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ACT II -->
+<style>
+#act2{min-height:clamp(780px,63vw,1020px);background:linear-gradient(180deg,#22388a 0,#0e1a4f 9%,#080f33 100%);padding:0}
+#act2 .lintel{position:absolute;left:0;right:0;top:56px;height:84px;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:0 10vw;background:linear-gradient(180deg,#19255f,#0a1236);border-bottom:1px solid rgba(185,196,230,.28);box-shadow:0 14px 30px rgba(0,0,10,.55)}
+#act2 .lintel span{font-family:var(--display);font-weight:500;font-size:clamp(11px,1.15vw,16px);letter-spacing:.4em;text-transform:uppercase;color:#a9b6e0;text-shadow:0 1px 0 rgba(255,255,255,.16),0 -1px 0 rgba(0,0,10,.7)}
+#act2 .lintel span:nth-child(2){color:var(--ivory)}
+#act2 .pillar{position:absolute;top:140px;bottom:0;width:clamp(36px,7vw,100px);z-index:5;background:repeating-linear-gradient(90deg,rgba(0,0,10,.4) 0 6px,rgba(185,196,230,.05) 6px 15px),linear-gradient(180deg,#131e56,#060b26)}
+#act2 .pillar.l{left:0;box-shadow:inset -34px 0 44px rgba(0,0,10,.6)}
+#act2 .pillar.r{right:0;box-shadow:inset 34px 0 44px rgba(0,0,10,.6)}
+@keyframes shaftdrift{from{opacity:.65}to{opacity:1}}
+#act2 .shafts{animation:shaftdrift 18s ease-in-out infinite alternate;position:absolute;inset:140px 0 0;z-index:1;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(112deg,transparent 14%,rgba(176,196,255,.13) 19%,transparent 27%,transparent 36%,rgba(176,196,255,.09) 41%,transparent 49%,transparent 60%,rgba(176,196,255,.07) 65%,transparent 72%)}
+#act2 .vign{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at 45% 48%,transparent 38%,rgba(0,0,12,.6) 100%)}
+#act2 .bench{position:absolute;left:4vw;top:calc(140px + 19.5vw);width:clamp(320px,42vw,680px);z-index:2;transform:rotate(-1.4deg);box-shadow:0 36px 80px rgba(0,0,10,.7)}
+#act2 .bench img{width:100%;aspect-ratio:1006/505;object-fit:cover;filter:saturate(.8) brightness(.78)}
+#act2 .bench::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(8,15,51,.55),rgba(8,15,51,0) 55%)}
+#act2 .t2{position:absolute;left:8.5vw;top:calc(140px + 3.5vw);z-index:7}
+#act2 .act{display:block;color:var(--warm);margin-bottom:8px}
+#act2 h2{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(54px,8.3vw,134px);line-height:.9;letter-spacing:-.02em;color:var(--ivory)}
+#act2 h2 .the{display:block;font-size:.5em;margin-left:.1em;color:var(--mist)}
+#act2 .files{position:absolute;right:8vw;top:calc(140px + 3vw);width:48vw;height:calc(50vw);z-index:3}
+.sheet{position:absolute;filter:drop-shadow(0 30px 34px rgba(0,0,8,.62))}
+.paper{position:absolute;inset:0;color:#1c2350;
+  background:
+   linear-gradient(90deg,transparent 49.6%,rgba(80,60,30,.2) 50%,transparent 50.5%),
+   linear-gradient(180deg,transparent 33%,rgba(80,60,30,.14) 33.3%,transparent 33.8%),
+   radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.4),transparent 52%),
+   radial-gradient(ellipse at 88% 92%,rgba(115,82,38,.3),transparent 48%),
+   radial-gradient(circle at 72% 26%,rgba(115,82,38,.14) 0 5%,transparent 5.6%),
+   url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.03 .05' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .42  0 0 0 0 .32  0 0 0 0 .18  0 0 0 .42 -.1'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>"),
+   linear-gradient(165deg,#e9e2d3,#d6cdb9 55%,#c3b9a3);
+  box-shadow:inset 0 0 80px rgba(105,72,30,.38),inset 0 0 0 1px rgba(90,65,35,.2);
+  clip-path:polygon(.5% 2%,8% .6%,19% 1.8%,33% .4%,47% 1.6%,61% .3%,76% 1.4%,90% .5%,99.4% 2.5%,98.6% 17%,99.6% 34%,98.8% 52%,99.5% 70%,98.4% 88%,99% 99%,88% 99.6%,73% 98.4%,58% 99.6%,41% 98.5%,26% 99.7%,12% 98.6%,1% 99.3%,.6% 84%,1.4% 66%,.4% 47%,1.2% 28%,.3% 12%)}
+.sheet.v2 .paper{clip-path:polygon(1.2% .5%,14% 1.7%,29% .4%,44% 1.3%,58% .2%,73% 1.5%,88% .3%,99.5% 1.4%,98.7% 22%,99.7% 41%,98.5% 60%,99.4% 79%,98.8% 99.4%,84% 98.4%,69% 99.6%,52% 98.3%,36% 99.5%,20% 98.6%,6% 99.7%,.5% 97%,1.5% 76%,.3% 58%,1.3% 38%,.4% 19%)}
+.sheet .in-s{position:absolute;inset:0;color:#1c2350;padding:clamp(22px,3.2vw,50px) clamp(24px,3.4vw,56px)}
+.sheet.back{left:8%;top:0;width:60%;height:80%;transform:rotate(3.6deg)}
+.sheet.mid{left:0;top:17%;width:59%;height:50%;transform:rotate(-2.4deg)}
+.sheet.front{left:31%;top:46%;width:67%;height:48%;transform:rotate(1.3deg)}
+.tag{display:block;font-family:var(--display);font-weight:500;font-size:clamp(10px,.95vw,13px);letter-spacing:.2em;text-transform:uppercase;color:#2b4a9e;padding-bottom:12px;border-bottom:1px solid rgba(28,35,80,.4)}
+.sheet .ln{margin:0 0 14px;font-size:clamp(18px,1.65vw,24px);line-height:1.55}
+.sheet .ln.key{font-family:var(--display);font-style:italic;font-size:clamp(25px,2.9vw,44px);line-height:1.16}
+.sheet .ln.end{font-style:italic;margin:6px 0 0;font-size:clamp(18px,1.65vw,24px)}
+.anim .sheet{opacity:0;transition:opacity 1.6s ease,transform 2s cubic-bezier(.2,.7,.2,1)}
+.anim .sheet.back{transform:translate(30px,40px) rotate(6deg)}
+.anim .sheet.mid{transform:translate(-30px,50px) rotate(-5deg)}
+.anim .sheet.front{transform:translate(20px,70px) rotate(4deg)}
+.anim .sheet.in{opacity:1}
+.anim .sheet.back.in{transform:rotate(3.6deg)}
+.anim .sheet.mid.in{transform:rotate(-2.4deg)}
+.anim .sheet.front.in{transform:rotate(1.3deg)}
+@property --p{syntax:'<percentage>';inherits:false;initial-value:-16%}
+.anim .sheet .ln{--p:-16%;opacity:.02;-webkit-mask-image:linear-gradient(100deg,#000 var(--p),transparent calc(var(--p) + 16%));mask-image:linear-gradient(100deg,#000 var(--p),transparent calc(var(--p) + 16%));transition:--p 3.4s ease-in-out,opacity .6s ease}
+.anim .sheet .ln.in{--p:100%;opacity:1}
+.seal{display:none;position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:clamp(92px,9.5vw,136px);z-index:9;background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 14px 18px rgba(0,0,10,.65));outline-offset:8px}
+.anim .seal{display:block;animation:sealpulse 4.5s ease-in-out infinite}
+@keyframes sealpulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.035)}}
+.seal svg{display:block;width:100%;overflow:visible}
+.seal .label{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:14px;white-space:nowrap;color:var(--mist);font-size:10px;transition:opacity .6s}
+.seal .ha,.seal .hb{transform-box:fill-box;transform-origin:center;transition:transform 1.3s cubic-bezier(.3,.7,.2,1),opacity 1.1s ease .15s}
+.seal.broken{animation:none;pointer-events:none}
+.seal.broken .label{opacity:0}
+.seal.broken .ha{transform:translate(-34px,18px) rotate(-18deg);opacity:0}
+.seal.broken .hb{transform:translate(32px,24px) rotate(15deg);opacity:0}
+.crane{position:absolute;right:9%;top:-62px;width:clamp(96px,9.5vw,140px);z-index:8;cursor:pointer;opacity:0;transition:opacity 2.4s ease;filter:drop-shadow(0 8px 8px rgba(0,0,10,.45));outline-offset:6px}
+.crane.show{opacity:1;animation:cbob 6s ease-in-out infinite}
+@keyframes cbob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1deg)}}
+.crane.go{cursor:default;animation:cranefly 13s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes cranefly{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}10%{transform:translate(0,-16px) rotate(-3deg) scale(1.05)}30%{transform:translate(2vw,-8vh) perspective(700px) rotateY(35deg) rotate(-8deg) scale(1.18)}55%{opacity:1;transform:translate(9vw,-17vh) perspective(700px) rotateY(170deg) rotate(-4deg) scale(1.05)}80%{opacity:.7;transform:translate(19vw,-25vh) perspective(700px) rotateY(200deg) rotate(-10deg) scale(.66)}100%{opacity:0;transform:translate(27vw,-31vh) perspective(700px) rotateY(210deg) rotate(-12deg) scale(.4)}}
+.crane .wing{transform-origin:104px 80px}
+.crane.go .wing{animation:flap 1.1s ease-in-out infinite alternate}
+@keyframes flap{from{transform:rotate(-9deg) scaleY(1)}to{transform:rotate(10deg) scaleY(.84)}}
+.calm .crane{opacity:1;animation:none!important}
+@media (max-width:860px){
+  #act2{min-height:0;padding-bottom:70px}
+  .seal{top:90px}
+  #act2 .lintel{padding:0 18px;height:70px}
+  #act2 .lintel span{font-size:9px;letter-spacing:.2em}
+  #act2 .pillar{display:none}
+  #act2 .t2,#act2 .bench,#act2 .files{position:relative;left:auto;right:auto;top:auto}
+  #act2 .t2{padding:calc(56px + 94px) 18px 0}
+  #act2 h2{font-size:17vw}
+  #act2 .bench{width:82%;margin:26px 0 0 18px}
+  #act2 .files{width:auto;height:auto;margin:-30px 14px 0;display:flex;flex-direction:column}
+  .sheet{position:relative;left:auto!important;top:auto!important;width:92%!important;height:auto!important;margin-bottom:-16px}
+  .sheet .paper{position:absolute}
+  .sheet .in-s{position:relative;inset:auto;padding:28px 26px}
+  .sheet.front{align-self:flex-end}
+  .crane{right:6%;top:-54px}
+}
+</style>
+<section id="act2" data-scene="act2" aria-label="Act II, The Testimony">
+  <div class="lintel" aria-label="Ministry of Magic, Courtroom Ten, Wizengamot Hearing"><span>Ministry of Magic</span><span>Courtroom Ten</span><span>Wizengamot Hearing</span></div>
+  <div class="pillar l"></div><div class="pillar r"></div>
+  <div class="shafts"></div><div class="vign"></div>
+  <header class="t2"><span class="label act rv">Act II</span><h2 class="rv slow"><span class="the">The</span>Testimony</h2></header>
+  <div class="bench" data-par="-.03" data-rot="-1.4"><img src="images/p2_desk.jpg" alt="A hearing-room desk in cold window light: a stack of parchment records marked Hearing Record, a glass of water, and a quill in an inkwell."></div>
+  <div class="files" id="record" role="group" aria-label="Hearing record">
+    <button class="seal" id="seal" type="button" aria-label="Break the seal on the hearing record">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><defs>
+        <radialGradient id="wx" cx=".38" cy=".3" r=".9"><stop offset="0" stop-color="#4a68d0"/><stop offset=".55" stop-color="#22369a"/><stop offset="1" stop-color="#0c1858"/></radialGradient>
+        <clipPath id="sa"><polygon points="0,0 62,0 56,22 66,40 54,62 64,84 58,120 0,120"/></clipPath>
+        <clipPath id="sb"><polygon points="62,0 120,0 120,120 58,120 64,84 54,62 66,40 56,22"/></clipPath>
+        <g id="wax"><path d="M60 5C79 3 97 13 107 30C117 47 115 71 105 87C95 103 77 117 58 115C38 113 19 103 11 84C3 66 5 44 15 28C25 13 41 7 60 5Z" fill="url(#wx)"/><circle cx="60" cy="60" r="37" fill="none" stroke="#9fb2f0" stroke-opacity=".35" stroke-width="2"/><circle cx="60" cy="60" r="31" fill="none" stroke="#0a1348" stroke-opacity=".5" stroke-width="1.5"/><path d="M46 86C56 68 69 50 82 34C80 51 72 71 55 88Z" fill="#8ea3e8" fill-opacity=".55"/><path d="M48 85L79 40" stroke="#0a1348" stroke-opacity=".55" stroke-width="1.2"/></g></defs>
+        <g class="ha" clip-path="url(#sa)"><use href="#wax"/></g><g class="hb" clip-path="url(#sb)"><use href="#wax"/></g>
+      </svg><span class="label">Break the seal</span></button>
+    <div class="sheet back"><div class="paper"></div><div class="in-s"><span class="tag">Witness: Harry James Potter</span></div></div>
+    <div class="sheet mid v2"><div class="paper"></div><div class="in-s"><p class="ln">Through the partly open doors, he could hear the low murmur of voices and the scratch of quills.</p></div></div>
+    <div class="sheet front"><div class="paper"></div><div class="in-s"><p class="ln key">A clerk stood. “The court calls Harry James Potter.”</p><p class="ln end">Malfoy’s head came up.</p><svg class="crane" id="crane" viewBox="0 0 220 150" role="button" tabindex="0" aria-label="A folded paper crane. Press to let it go.">
+        <g filter="url(#cp)">
+          <g class="far"><polygon points="108,72 124,8 160,56" fill="#b6c0de"/><polygon points="108,72 124,8 126,62" fill="#d3daee"/></g>
+          <polygon points="138,92 192,48 200,56 148,104" fill="#c3cbe5"/><polygon points="138,92 192,48 150,86" fill="#f1eee6"/>
+          <polygon points="84,90 40,40 52,36 98,80" fill="#dce1f1"/><polygon points="84,90 40,40 28,48 46,32" fill="#f6f2ea"/><polygon points="40,40 28,48 46,32" fill="#8d9bc6"/>
+          <polygon points="80,92 110,70 110,96" fill="url(#cl)"/>
+          <polygon points="110,70 142,92 110,96" fill="#e0e4f3"/>
+          <polygon points="142,92 110,116 110,96" fill="url(#cs)"/>
+          <polygon points="80,92 110,116 110,96" fill="#cdd4e9"/>
+          <g class="wing"><polygon points="102,78 204,16 182,64 124,92" fill="#f8f5ee"/><polygon points="102,78 204,16 124,92" fill="#fffdf9"/><polygon points="204,16 182,64 124,92" fill="#dfe3f2"/><polygon points="102,78 124,92 112,98" fill="#c4cbe4"/></g>
+          <g fill="none" stroke="#7f8dbb" stroke-width=".8" stroke-opacity=".6" stroke-linejoin="round"><path d="M80 92L110 70L142 92L110 116Z"/><path d="M110 70V116M80 92H142"/><path d="M204 16L124 92M102 78L182 64"/><path d="M84 90L98 80M138 92L148 104"/></g>
+        </g>
+      </svg></div></div>
+
+  </div>
+</section>
+
+<!-- ACT III -->
+<style>
+#act3{background:linear-gradient(180deg,#080f33 0,#17286a 9%,#3c559c 30%,#97a9d4 58%,#dfe3f0 82%,var(--ivory) 100%);padding:200px 0 160px}
+#act3 .stage3{position:relative;min-height:clamp(440px,41vw,660px)}
+#act3 .act{display:block;color:var(--warm);margin-bottom:8px}
+#act3 .head3{position:relative;z-index:4;padding-left:6vw}
+#act3 h2{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(54px,10.2vw,166px);line-height:.88;letter-spacing:-.022em;color:var(--ivory)}
+#act3 h2 .of{display:block;margin-left:clamp(20px,7vw,110px);font-size:.62em;color:var(--warm)}
+#act3 .plate{position:absolute;right:-3vw;top:4vw;width:clamp(320px,62vw,940px);margin:0;z-index:2;transform:rotate(1.4deg)}
+#act3 .plate .pic{position:relative;overflow:hidden;box-shadow:0 40px 90px rgba(8,15,51,.5);-webkit-mask-image:linear-gradient(180deg,#000 0,#000 82%,transparent 100%);mask-image:linear-gradient(180deg,#000 0,#000 82%,transparent 100%)}
+#act3 .plate img{width:100%;aspect-ratio:936/405;object-fit:cover}
+#act3 .plate .pic::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(60,85,156,.6) 0,rgba(60,85,156,0) 38%)}
+#act3{--h:0;position:relative}
+#act3 .zoom{position:absolute;left:7vw;top:clamp(250px,24vw,380px);width:clamp(150px,20vw,300px);aspect-ratio:3/4;margin:0;z-index:3;transform:translateY(calc(var(--h) * 30px)) rotate(calc(-2.2deg - var(--h) * 6deg));overflow:hidden;box-shadow:0 calc(26px + var(--h) * 26px) calc(60px + var(--h) * 30px) rgba(8,15,51,calc(.45 + var(--h) * .25));border:6px solid var(--ivory);cursor:grab;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline-offset:6px}
+#act3 .zoom:active{cursor:grabbing}
+#act3 .zoom img{pointer-events:none}
+#act3 .holdlbl{position:absolute;left:7vw;top:calc(clamp(250px,24vw,380px) + clamp(200px,26.7vw,400px) + 28px);margin:0;z-index:3;color:#2b4a9e;font-size:11px}
+#act3 .plate .pic{transform:translateY(calc(var(--h) * 14px))}
+#act3 .vig{position:absolute;inset:0;z-index:6;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 40%,rgba(8,15,51,.82) 100%);opacity:calc(var(--h) * .9)}
+#act3 .zoom img{width:100%;height:100%;object-fit:cover;object-position:72% 40%;transform:scale(1.55);transform-origin:70% 35%}
+#act3 .small{position:absolute;left:calc(7vw + clamp(150px,20vw,300px) + 3vw);top:clamp(380px,36vw,560px);z-index:3;color:var(--ink);width:min(26vw,340px)}
+#act3 .small p{margin:0 0 18px;font-size:clamp(18px,1.7vw,25px);font-style:italic;line-height:1.35}
+#act3 .quote{position:relative;z-index:3;margin:clamp(56px,6.5vw,100px) 6vw 0 auto;max-width:min(66vw,1000px);padding-left:4vw;text-align:left;color:var(--ink)}
+#act3 .quote q{display:block;quotes:none;font-family:var(--display);font-style:italic;font-size:clamp(34px,6vw,94px);line-height:1.06;letter-spacing:-.014em;text-wrap:balance}
+#act3 .quote cite{display:block;margin-top:26px;font-style:normal;font-family:var(--display);letter-spacing:.3em;text-transform:uppercase;font-size:13px;color:#2b4a9e}
+#lilies{cursor:pointer;outline-offset:6px}
+#lilies:focus:not(:focus-visible),.crane:focus:not(:focus-visible){outline:none}
+.butterfly{position:absolute;left:43%;top:30%;width:clamp(46px,4.8vw,74px);z-index:5;pointer-events:none;filter:drop-shadow(0 5px 6px rgba(11,21,64,.28));transform-origin:50% 60%}
+.butterfly .w{transform-origin:55px 70px;animation:rest 5s ease-in-out infinite alternate}
+@keyframes rest{0%,65%{transform:scaleX(1) rotate(0)}100%{transform:scaleX(.88) rotate(1.5deg)}}
+.butterfly.go{animation:bfly 19s cubic-bezier(.45,.05,.35,1) forwards}
+.butterfly.go .w{animation:flutter .3s ease-in-out infinite alternate}
+@keyframes flutter{from{transform:scaleX(1)}to{transform:scaleX(.3)}}
+@keyframes hsw{from{transform:rotate(-1.6deg)}to{transform:rotate(2.2deg)}}
+.hang{position:absolute;top:0;left:0;width:100%;height:240px;z-index:2;overflow:visible}
+.hang .th{stroke:#c7d3f2;stroke-opacity:.55;stroke-width:1}
+.hang .bd{fill:url(#bdg)}
+.hang .sw{transform-box:fill-box;transform-origin:50% 0;animation:hsw 7.5s ease-in-out infinite alternate}
+.hang .cr{cursor:pointer;filter:drop-shadow(0 0 6px rgba(255,255,255,.5));outline:none;transform-box:fill-box;transform-origin:center}
+.hang .cr:focus-visible{filter:drop-shadow(0 0 3px #f2cf9f) drop-shadow(0 0 6px rgba(255,255,255,.5))}
+.hang .cr.free{pointer-events:none;animation:crfree 7s cubic-bezier(.45,.05,.3,1) forwards}
+@keyframes crfree{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}15%{transform:translate(10px,-24px) rotate(-6deg) scale(1.06)}45%{opacity:1;transform:translate(120px,-120px) rotate(-14deg) scale(.9)}80%{opacity:.6;transform:translate(300px,-260px) rotate(-8deg) scale(.6)}100%{opacity:0;transform:translate(430px,-340px) rotate(-14deg) scale(.4)}}
+.calm .hang .sw{animation:none}
+.calm .hang .cr.free{display:none}
+@keyframes bfly{0%{opacity:1;transform:translate(0,0) rotate(0) scale(1)}6%{transform:translate(.4vw,-1.4vh) rotate(-6deg) scale(1.04)}15%{transform:translate(1.4vw,-3.6vh) rotate(-12deg) scale(1.08)}24%{transform:translate(2vw,-4vh) rotate(-4deg) scale(1.08)}38%{transform:translate(6vw,-8vh) rotate(14deg) scale(1)}46%{transform:translate(6.6vw,-8.6vh) rotate(8deg) scale(1)}62%{transform:translate(12vw,-6vh) rotate(-16deg) scale(.88)}78%{opacity:.85;transform:translate(17vw,-14vh) rotate(10deg) scale(.7)}100%{opacity:0;transform:translate(24vw,-22vh) rotate(-6deg) scale(.42)}}
+.calm .butterfly .w{animation:none}
+@media (max-width:860px){
+  #act3 .stage3{min-height:0}
+  #act3 .head3{padding:0 18px}
+  #act3 .plate{position:relative;right:auto;top:auto;width:92%;margin:-4vw 0 0 auto}
+  #act3 .zoom{position:relative;left:auto;top:auto;width:42%;margin:-14vw 0 0 18px}
+  #act3 .holdlbl{position:relative;left:auto;top:auto;margin:14px 0 0 18px}
+  #act3 .small{position:relative;left:auto;top:auto;width:auto;margin:18px 18px 0}
+  #act3 .quote{margin:50px 18px 0;max-width:none;padding-left:0}
+}
+</style>
+<section id="act3" data-scene="act3" aria-label="Act III, The Weight of Flowers">
+  <div class="vig" aria-hidden="true"></div>
+  <canvas class="fx" data-fx="petals"></canvas>
+  <svg class="hang" viewBox="0 0 1440 240" preserveAspectRatio="xMidYMin slice" aria-label="Paper cranes hanging on threads. Each can be pressed to let it go." role="group"><defs><radialGradient id="bdg"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#dfe8ff" stop-opacity=".7"/><stop offset="1" stop-color="#bcd0ff" stop-opacity="0"/></radialGradient></defs><g class="u" transform="translate(150 0)"><g class="sw" style="animation-delay:-6.1s"><line class="th" x1="0" y1="0" x2="0" y2="100"/><circle class="bd" cx="0" cy="43" r="3.4"/><circle class="bd" cx="0" cy="46" r="4.2"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 100) rotate(11)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(300 0)"><g class="sw" style="animation-delay:-1.3s"><line class="th" x1="0" y1="0" x2="0" y2="160"/><circle class="bd" cx="0" cy="79" r="3.4"/><circle class="bd" cx="0" cy="94" r="4.2"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 160) rotate(-8)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(470 0)"><g class="sw" style="animation-delay:-0.7s"><line class="th" x1="0" y1="0" x2="0" y2="80"/><circle class="bd" cx="0" cy="23" r="2.6"/><circle class="bd" cx="0" cy="16" r="4.2"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 80) rotate(-8)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(640 0)"><g class="sw" style="animation-delay:-4.4s"><line class="th" x1="0" y1="0" x2="0" y2="130"/><circle class="bd" cx="0" cy="64" r="3.4"/><circle class="bd" cx="0" cy="34" r="4.2"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 130) rotate(14)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(790 0)"><g class="sw" style="animation-delay:-5.8s"><line class="th" x1="0" y1="0" x2="0" y2="180"/><circle class="bd" cx="0" cy="22" r="2.6"/><circle class="bd" cx="0" cy="18" r="2.6"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 180) rotate(-14)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(930 0)"><g class="sw" style="animation-delay:-4.2s"><line class="th" x1="0" y1="0" x2="0" y2="90"/><circle class="bd" cx="0" cy="38" r="3.4"/><circle class="bd" cx="0" cy="24" r="3.4"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 90) rotate(-8)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(1080 0)"><g class="sw" style="animation-delay:-5.9s"><line class="th" x1="0" y1="0" x2="0" y2="150"/><circle class="bd" cx="0" cy="80" r="2.6"/><circle class="bd" cx="0" cy="95" r="3.4"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 150) rotate(-4)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(1230 0)"><g class="sw" style="animation-delay:-0.0s"><line class="th" x1="0" y1="0" x2="0" y2="110"/><circle class="bd" cx="0" cy="19" r="3.4"/><circle class="bd" cx="0" cy="55" r="3.4"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 110) rotate(11)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(1360 0)"><g class="sw" style="animation-delay:-7.0s"><line class="th" x1="0" y1="0" x2="0" y2="170"/><circle class="bd" cx="0" cy="24" r="4.2"/><circle class="bd" cx="0" cy="46" r="3.4"/><g class="cr" role="button" tabindex="0" aria-label="A paper crane on a thread. Press to let it go."><g transform="translate(0 170) rotate(11)"><g transform="translate(-62 -43) scale(.56)"><use href="#crn" width="220" height="150"/></g></g></g></g></g><g class="u" transform="translate(60 0)"><g class="sw" style="animation-delay:-5.3s"><line class="th" x1="0" y1="0" x2="0" y2="120"/><circle class="bd" cx="0" cy="77" r="3"/><circle class="bd" cx="0" cy="15" r="2.4"/><circle class="bd" cx="0" cy="84" r="2.4"/></g></g><g class="u" transform="translate(220 0)"><g class="sw" style="animation-delay:-2.8s"><line class="th" x1="0" y1="0" x2="0" y2="70"/><circle class="bd" cx="0" cy="66" r="3"/><circle class="bd" cx="0" cy="36" r="2.4"/><circle class="bd" cx="0" cy="13" r="3.8"/></g></g><g class="u" transform="translate(380 0)"><g class="sw" style="animation-delay:-0.0s"><line class="th" x1="0" y1="0" x2="0" y2="190"/><circle class="bd" cx="0" cy="65" r="2.4"/><circle class="bd" cx="0" cy="132" r="3"/><circle class="bd" cx="0" cy="113" r="3"/></g></g><g class="u" transform="translate(560 0)"><g class="sw" style="animation-delay:-0.5s"><line class="th" x1="0" y1="0" x2="0" y2="150"/><circle class="bd" cx="0" cy="62" r="3.8"/><circle class="bd" cx="0" cy="81" r="3"/><circle class="bd" cx="0" cy="34" r="3"/></g></g><g class="u" transform="translate(715 0)"><g class="sw" style="animation-delay:-2.3s"><line class="th" x1="0" y1="0" x2="0" y2="60"/><circle class="bd" cx="0" cy="38" r="2.4"/><circle class="bd" cx="0" cy="20" r="2.4"/><circle class="bd" cx="0" cy="57" r="2.4"/></g></g><g class="u" transform="translate(870 0)"><g class="sw" style="animation-delay:-0.1s"><line class="th" x1="0" y1="0" x2="0" y2="140"/><circle class="bd" cx="0" cy="131" r="3"/><circle class="bd" cx="0" cy="57" r="3.8"/><circle class="bd" cx="0" cy="60" r="3"/></g></g><g class="u" transform="translate(1010 0)"><g class="sw" style="animation-delay:-3.6s"><line class="th" x1="0" y1="0" x2="0" y2="60"/><circle class="bd" cx="0" cy="58" r="2.4"/><circle class="bd" cx="0" cy="38" r="3.8"/><circle class="bd" cx="0" cy="36" r="2.4"/></g></g><g class="u" transform="translate(1170 0)"><g class="sw" style="animation-delay:-2.8s"><line class="th" x1="0" y1="0" x2="0" y2="185"/><circle class="bd" cx="0" cy="66" r="2.4"/><circle class="bd" cx="0" cy="81" r="3.8"/><circle class="bd" cx="0" cy="89" r="2.4"/></g></g><g class="u" transform="translate(1300 0)"><g class="sw" style="animation-delay:-1.5s"><line class="th" x1="0" y1="0" x2="0" y2="80"/><circle class="bd" cx="0" cy="62" r="3.8"/><circle class="bd" cx="0" cy="24" r="2.4"/><circle class="bd" cx="0" cy="30" r="2.4"/></g></g><g class="u" transform="translate(1410 0)"><g class="sw" style="animation-delay:-3.1s"><line class="th" x1="0" y1="0" x2="0" y2="125"/><circle class="bd" cx="0" cy="13" r="3.8"/><circle class="bd" cx="0" cy="54" r="3"/><circle class="bd" cx="0" cy="61" r="2.4"/></g></g></svg>
+  <div class="stage3">
+    <div class="head3"><span class="label act rv">Act III</span><h2 class="rv slow">The Weight<span class="of">of Flowers</span></h2></div>
+    <figure class="plate" id="lilies" data-par="-.03" data-rot="1.4" role="button" tabindex="0" aria-label="White lilies. A butterfly rests on one. Press to let it go.">
+      <div class="pic"><img src="images/p3_lilies.jpg" alt="White lilies with water drops in front of a tall window, painted in blue ink and soft evening light."></div>
+      <svg class="butterfly" id="butterfly" viewBox="0 0 100 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="bwa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f3694"/><stop offset=".5" stop-color="#12206e"/><stop offset="1" stop-color="#0a1450"/></linearGradient>
+          <linearGradient id="bwp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4e72e6"/><stop offset="1" stop-color="#2a49b8"/></linearGradient>
+          <filter id="bsoft"><feGaussianBlur stdDeviation=".25"/></filter>
+        </defs>
+        <g class="w" filter="url(#bsoft)">
+          <path d="M56 66C48 44 52 20 64 6C77 4 83 22 80 42C78 56 68 66 56 68Z" fill="url(#bwa)" stroke="#070e3c" stroke-width="1.1"/>
+          <path d="M55 68C68 64 84 70 88 86C90 101 76 112 62 108C50 104 47 84 55 68Z" fill="url(#bwa)" stroke="#070e3c" stroke-width="1.1"/>
+          <g fill="url(#bwp)" stroke="#070e3c" stroke-width=".7">
+            <path d="M60 52C58 40 60 26 66 16C70 28 70 42 66 54Z"/><path d="M69 52C70 42 73 30 77 24C78 36 76 48 71 56Z"/><path d="M58 76C66 73 76 76 80 84C73 84 64 83 58 80Z"/><path d="M60 88C68 87 76 90 78 98C70 98 63 95 60 91Z"/>
+          </g>
+          <g fill="none" stroke="#070e3c" stroke-width=".8" stroke-opacity=".8"><path d="M56 66C58 46 62 26 66 8"/><path d="M60 68C68 54 76 38 79 24"/><path d="M56 70C68 74 78 80 86 90"/><path d="M56 72C62 84 66 96 66 108"/></g>
+          <path d="M64 6C74 6 80 16 80 30" fill="none" stroke="#8aa0ee" stroke-width=".8" stroke-opacity=".5"/>
+        </g>
+        <path d="M54 58C51 70 50 84 52 98C54 86 55 72 55 60Z" fill="#050b30"/><circle cx="53.5" cy="56" r="2.6" fill="#050b30"/>
+        <path d="M52.5 54C49 46 45 41 40 37M54.5 54C54 46 52 40 49 35" fill="none" stroke="#050b30" stroke-width=".7" stroke-linecap="round"/>
+        <path d="M52 72L44 76M52 78L43 83M52 84L44 91" stroke="#050b30" stroke-width=".7" stroke-linecap="round"/>
+      </svg>
+    </figure>
+    <figure class="zoom" role="button" tabindex="0" aria-label="A bouquet of lilies. Press and hold to feel its weight; let go to set it down."><img src="images/p3_lilies.jpg" alt=""></figure>
+    <p class="label holdlbl" aria-hidden="true">Hold</p>
+    <div class="small">
+      <p class="rv">The flowers grew warm in his hands.</p>
+      <p class="rv" data-d="300">A lily had bent beneath the weight of the others.</p>
+    </div>
+  </div>
+  <div class="quote">
+    <q class="rv slow">“You don’t have to keep holding something just because someone hands it to you.”</q>
+    <cite class="rv" data-d="500">— Draco Malfoy</cite>
+  </div>
+</section>
+
+<!-- CODA -->
+<style>
+#coda{position:relative;min-height:clamp(480px,58vw,720px);background:linear-gradient(180deg,var(--ivory) 0,#f4eadb 55%,var(--ivory) 100%);display:flex;align-items:center;justify-content:center;padding:90px 8vw;overflow:hidden}
+#coda::before{content:"";position:absolute;left:50%;top:38%;width:70vw;height:70vw;max-width:900px;max-height:900px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(242,207,159,.42),rgba(242,207,159,0) 62%);animation:dusk 22s ease-in-out infinite alternate}
+@keyframes dusk{from{opacity:.35}to{opacity:.9}}
+#coda p{position:relative;margin:0;max-width:21ch;text-align:center;color:var(--indigo);font-family:var(--display);font-style:italic;font-size:clamp(26px,3.7vw,54px);line-height:1.22;text-wrap:balance}
+#coda i.line{position:absolute;left:50%;bottom:0;width:1px;height:clamp(60px,9vw,120px);background:linear-gradient(180deg,rgba(23,40,106,0),rgba(23,40,106,.55))}
+</style>
+<section id="coda" data-scene="coda" aria-label="Closing line"><p class="rv slow">Outside, the last light of evening rested on the repaired towers.</p><i class="line" aria-hidden="true"></i></section>
+
+<!-- EPILOGUE -->
+<style>
+#read{background:var(--ivory);color:var(--ink);padding:130px max(24px,6vw) 70px}
+#read .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(30px,6vw,100px);max-width:1400px;margin:0 auto;align-items:end}
+#read h2{margin:0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(52px,9vw,140px);line-height:.9;letter-spacing:-.02em;color:var(--indigo)}
+#read .by{margin:20px 0 34px;font-size:clamp(19px,1.8vw,26px);color:#2b3a78}
+#read .btns{display:flex;gap:14px;flex-wrap:wrap}
+#read .btn{border-color:var(--indigo);color:var(--indigo)}
+#read .btn:hover{background:var(--indigo);color:var(--ivory)}
+#read .btn.solid{background:var(--indigo);color:var(--ivory)}
+#read .btn.solid:hover{background:var(--ink)}
+#linkwrap{display:none}
+#read .plates{display:flex;gap:12px;justify-content:flex-end;align-items:flex-end}
+#read .plates img{width:31%;object-fit:cover;box-shadow:0 18px 40px rgba(11,21,64,.25)}
+#read .plates img:nth-child(1){aspect-ratio:3/4;transform:rotate(-3deg)}
+#read .plates img:nth-child(2){aspect-ratio:3/4;transform:translateY(-22px)}
+#read .plates img:nth-child(3){aspect-ratio:3/4;transform:rotate(3deg)}
+#read .credits{max-width:1400px;margin:90px auto 0;padding-top:26px;border-top:1px solid rgba(23,40,106,.35);display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px 40px;font-size:17px;line-height:1.5;color:#2b3a78}
+#read .credits b{display:block;font-family:var(--display);font-weight:500;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--indigo);margin-bottom:6px}
+@media (max-width:820px){#read .grid{grid-template-columns:1fr}#read .plates{justify-content:flex-start}}
+</style>
+<section id="read" data-scene="read" aria-label="Read Frozen in Ash">
+  <div class="grid">
+    <div>
+      <span class="label" style="color:#2b4a9e">Epilogue</span>
+      <h2 class="rv" style="margin-top:14px">Read Frozen in Ash</h2>
+      <p class="by rv" data-d="200">A Fanfiction by Ma Sijing</p>
+      <div class="btns rv" data-d="350">
+        <button class="btn solid" id="open-reader">Read the story here</button>
+        <button class="btn" id="calm" type="button" aria-pressed="false">Reduce motion</button>
+        <span id="linkwrap"><a class="btn" id="extlink" href="#" target="_blank" rel="noopener">Open the published version</a></span>
+      </div>
+    </div>
+    <div class="plates" aria-hidden="true">
+      <img src="images/p1_window.jpg" alt=""><img src="images/p2_desk.jpg" alt=""><img src="images/p3_lilies.jpg" alt="">
+    </div>
+  </div>
+  <div class="credits">
+    <div><b>Words</b>Written by Ma Sijing. Text in large type is quoted word for word from Frozen in Ash, Revised Draft v5. Small capital labels are not part of the story.</div>
+    <div><b>Notice</b>An unofficial fanfiction based on J. K. Rowling’s Harry Potter universe. Created for an educational, non-commercial purpose.</div>
+    <div><b>Illustration</b>The three illustrations were generated with ChatGPT (OpenAI) from the author’s own prompts, then cropped, layered and animated for this page by Ma Sijing. They are not hand-painted.</div>
+    <div><b>Sound</b>Wind, tapping, quill, parchment and petal sounds are generated live in your browser by code. No recorded samples are used.</div>
+    <div><b>Access</b>Every image has a text description. Sound is optional, off until you choose it, and can be muted at any time. “Reduce motion” stills the animation and is also set automatically by your device’s reduced-motion setting.</div>
+    <div><b>Type</b>Playfair Display and EB Garamond, SIL Open Font License, served by Google Fonts.</div>
+  </div>
+</section>
+</main>
+
+<!-- READER -->
+<style>
+#reader{position:fixed;inset:0;z-index:100;background:var(--ivory);color:#141b45;overflow-y:auto;display:none}
+#reader.open{display:block}
+#reader .top{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(20px,4vw);background:rgba(241,236,228,.92);backdrop-filter:blur(8px);border-bottom:1px solid rgba(23,40,106,.2)}
+#reader .top .mark{font-family:var(--display);font-style:italic;font-size:18px;color:var(--indigo)}
+#reader .top button{background:none;border:1px solid var(--indigo);color:var(--indigo);border-radius:999px;padding:8px 20px;cursor:pointer;font-family:var(--display);font-size:12px;letter-spacing:.24em;text-transform:uppercase}
+#reader{--rs:1}
+#reader article{max-width:680px;margin:0 auto;padding:70px 22px 140px;font-size:calc(var(--rs) * clamp(19px,2.2vw,23px));line-height:1.7}
+#reader .tools{display:flex;gap:8px;align-items:center}
+#reader h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(46px,8vw,84px);line-height:1;color:var(--indigo);margin:0 0 8px}
+#reader .byl{margin:0 0 50px;font-family:var(--display);font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:#2b4a9e}
+#reader p{margin:0 0 1.05em}
+#reader p.date{font-family:var(--display);font-style:italic;color:#2b4a9e}
+#reader .orn{border:0;text-align:center;margin:2.2em 0;color:#2b4a9e;letter-spacing:.7em}
+#reader .orn::before{content:"\00B7 \00B7 \00B7"}
+</style>
+<div id="reader" role="dialog" aria-modal="true" aria-label="Frozen in Ash, full story" tabindex="-1">
+  <div class="top"><span class="mark">Frozen in Ash</span><span class="tools"><button id="fs-dn" aria-label="Smaller text">A−</button><button id="fs-up" aria-label="Larger text">A+</button><button id="close-reader">Close</button></span></div>
+  <article>
+    <h1>Frozen in Ash</h1>
+    <p class="byl">A Fanfiction by Ma Sijing</p>
+    <p class="date">September, 1998.</p>
+    <p>Hogwarts still smelled faintly of fresh plaster and lingering smoke. Despite the house-elves’ best efforts, a fine grey dust kept settling in the corners of the windowsills, as if the castle had not quite finished burning.</p>
+    <p>The newly restored Great Hall was brighter than Harry remembered. Scarlet and gold banners hung beneath the enchanted ceiling, and sunlight poured through the tall windows onto tables polished to a shine. Near the entrance he could see a patch of newer stonework. Someone had tried to match its colour to the old walls. They hadn’t quite succeeded.</p>
+    <p>“Potter! Could you sign this for me? Right on the front page?”</p>
+    <p>Three second-years had approached the Gryffindor table, holding copies of the Daily Prophet. One of them had folded the paper so carefully that Harry’s photograph stared up at him from a perfect square.</p>
+    <p>Harry smiled, took the offered quill, and signed.</p>
+    <p>“Thank you! You’re brilliant!”</p>
+    <p>“No problem.” Another student was already waiting behind them.</p>
+    <p>By the time Harry managed to leave, Ron and Hermione were bent over a book together, arguing quietly about something written in the margin. Ron said something that made Hermione laugh. Harry told them he was going for a walk and slipped out before either could offer to come with him.</p>
+    <p>The doors closed behind him. The corridor was cool and almost empty. Harry stopped beside a stone pillar and rubbed his eyes beneath his glasses. Somewhere behind the wall, workmen were repairing a damaged staircase, and the distant tapping of their tools carried through the stone.</p>
+    <p>“Enjoying yourself, Potter?”</p>
+    <p>Harry looked up. Draco Malfoy stood against the opposite wall with his arms folded across his chest.</p>
+    <p>His robes were immaculate, though he looked thinner than Harry remembered. Without Crabbe and Goyle beside him, there was something unfamiliar about the amount of space around him. A pair of younger students came around the corner, saw Malfoy, and hurried past without speaking.</p>
+    <p>“Malfoy,” Harry said.</p>
+    <p>“Must be exhausting. All those people desperate to shake your hand.”</p>
+    <p>“Did you wait here just to tell me that?”</p>
+    <p>Malfoy’s mouth tightened. “I was passing.”</p>
+    <p>“Right.”</p>
+    <p>For a moment, Malfoy looked as though he might say something else. His fingers moved against the sleeve of his robe, briefly covering his left forearm. Harry noticed, and Malfoy noticed him noticing.</p>
+    <p>“Forget it,” he snapped. “I don’t know why I bothered.”</p>
+    <p>He pushed himself away from the wall.</p>
+    <p>“Malfoy,” Harry said, but Malfoy was already walking away. Harry watched him turn the corner, then continued towards the stairs.</p>
+    <hr class="orn">
+    <p>That evening, Hermione found him in the common room.</p>
+    <p>“Harry, did Malfoy speak to you today?”</p>
+    <p>“Sort of.”</p>
+    <p>She closed the book she was carrying. “The Malfoys have another hearing next Tuesday. Their lawyers are trying to arrange witnesses, people who can testify about what happened during the war. Especially at Malfoy Manor.”</p>
+    <p>Harry said nothing.</p>
+    <p>“Malfoy probably wanted to ask you himself.”</p>
+    <p>“He didn’t ask.”</p>
+    <p>“I know.” Hermione sat down opposite him. “You don’t have to do anything you don’t want to, Harry. But if you decide to speak, tell them exactly what you know. Nothing more.”</p>
+    <p>Harry stared into the fireplace. He remembered Malfoy standing in the corridor with one hand pressed against his sleeve.</p>
+    <p>“I’ll think about it,” he said.</p>
+    <hr class="orn">
+    <p>That night, Harry lay awake listening to the other boys breathe. Someone shifted in bed. A floorboard creaked. From somewhere outside came a sudden metallic clang, probably another piece of scaffolding being moved.</p>
+    <p>Harry sat up before he realised what he was doing. For a moment he was back in the castle during the battle, listening for footsteps beyond a broken doorway. He waited until his heartbeat slowed, then lay down again.</p>
+    <p>Sleep did not come. Instead, he remembered the drawing room at Malfoy Manor.</p>
+    <p>His face had been swollen almost beyond recognition. Bellatrix had demanded an answer, and Malfoy had stood close enough to see him properly. I can’t be sure. Harry had hated him for that hesitation at the time. Now, lying in the dark, he found himself wondering what would have happened if Malfoy had spoken with certainty.</p>
+    <p>Then came the Room of Requirement: the heat, the smoke, the terrible rush of flames. He remembered reaching down from the broomstick and catching Malfoy’s hand.</p>
+    <p>And the forest. Narcissa Malfoy kneeling beside him, her fingers against his chest, asking one quiet question about her son. Harry had given the smallest of nods. A moment later, she had stood and told Voldemort that Harry Potter was dead.</p>
+    <p>He turned onto his side. The empty bed across the room belonged to a boy who had not returned to Hogwarts that September. Harry looked away from it.</p>
+    <p>He wondered what Dumbledore would have told him to do. Then he remembered how often Dumbledore had left him to make his own decisions.</p>
+    <p>By morning, Harry had slept perhaps an hour.</p>
+    <hr class="orn">
+    <p>Over the next few days, he began noticing Malfoy everywhere.</p>
+    <p>Outside Transfiguration, Malfoy stood reading a noticeboard while a group of students whispered behind him. At lunch, he sat near the end of the Slytherin table, turning the pages of a textbook between bites. In Potions, he worked alone at a corner bench, the tables beside him empty. Once, beside the Black Lake, Harry saw him sitting on the stone steps with his schoolbag at his feet.</p>
+    <p>Malfoy looked up. Harry almost raised a hand. Then someone called his name from behind, asking whether he could come and speak to a group of first-years, and when Harry turned back, Malfoy was already gathering his things.</p>
+    <p>Everyone talked about the war as though it had been two sides facing each other across a field. Harry had started to think of it differently. A fire that burned down an entire castle had never cared which side the ashes belonged to.</p>
+    <p>On Monday afternoon, he sent a message to the Ministry. He told Hermione afterwards.</p>
+    <p>“Are you sure?” she asked.</p>
+    <p>“I can tell them what happened. They can decide what it means.”</p>
+    <p>Hermione nodded. “That’s probably the best you can do.”</p>
+    <hr class="orn">
+    <p>On Tuesday morning, Courtroom Ten was crowded.</p>
+    <p>Harry waited outside until a Ministry official came to fetch him. Through the partly open doors, he could hear the low murmur of voices and the scratch of quills.</p>
+    <p>Inside, Lucius Malfoy sat before the Wizengamot. Narcissa and her son occupied seats in the gallery. Narcissa’s face was composed, but one of her hands rested firmly over Malfoy’s. He stared at the floor.</p>
+    <p>A clerk stood. “The court calls Harry James Potter.”</p>
+    <p>Malfoy’s head came up.</p>
+    <p>Harry entered through the side door. For an instant, their eyes met. Then Harry turned towards the members of the Wizengamot and took his place.</p>
+    <p>He answered their questions carefully. He described what had happened at Malfoy Manor, including Malfoy’s reluctance to identify him. He explained how Narcissa had knelt beside him in the Forbidden Forest, asked whether her son was alive, and then lied to Voldemort.</p>
+    <p>When asked about Lucius Malfoy, Harry paused.</p>
+    <p>“I can’t speak for everything he did,” he said. “I know he served Voldemort. I know people suffered because of him.” He glanced briefly towards the gallery. “But I also know what happened in that house. And I think the court should hear it from someone who was there.”</p>
+    <p>An elderly wizard in plum-coloured robes leaned forward. “You are asking this court to show leniency to a known Death Eater, Mr Potter. Were you pressured into appearing here today?”</p>
+    <p>“No, sir,” Harry said evenly. “Nobody asked me to come.”</p>
+    <p>“Then you have forgiven them?”</p>
+    <p>Harry took a moment. “I don’t know,” he said. “But it happened, and the court should know.”</p>
+    <p>The questioning continued. Harry did not look towards Malfoy again until he was dismissed.</p>
+    <p>This time, Malfoy did not look away.</p>
+    <hr class="orn">
+    <p>The hearing lasted well into the afternoon.</p>
+    <p>In the end, the Wizengamot ruled that Narcissa Malfoy would face no further punishment for her wartime actions. Lucius Malfoy, whose cooperation with Ministry investigators had also been considered, was spared imprisonment but placed under strict restrictions, including confinement to Malfoy Manor and the surrender of his remaining Dark artefacts.</p>
+    <p>Harry heard the decision from a bench outside the courtroom. He was tired enough to feel almost nothing.</p>
+    <p>Lucius emerged first, his face drawn and colourless. When he passed Harry, he stopped briefly and inclined his head. Then he continued towards the fireplaces.</p>
+    <p>Narcissa followed.</p>
+    <p>“Mr Potter.”</p>
+    <p>Harry stood. She studied him for a moment.</p>
+    <p>“Thank you for coming today.”</p>
+    <p>“I told them what happened.”</p>
+    <p>“Yes,” she said. “You did.” Her expression softened slightly. “I haven’t forgotten the forest.”</p>
+    <p>Harry remembered the cold ground beneath his back.</p>
+    <p>“Neither have I.”</p>
+    <p>Narcissa gave him a small nod and went to join her husband.</p>
+    <p>Malfoy remained behind. For a moment, he stood in front of Harry with his hands in his pockets.</p>
+    <p>“You didn’t have to come,” he said.</p>
+    <p>“No.”</p>
+    <p>Malfoy glanced towards the courtroom doors. “My father still thinks he can argue his way out of anything.”</p>
+    <p>Harry almost smiled. “He didn’t look very happy.”</p>
+    <p>“He never does when someone else gets the last word.”</p>
+    <p>The silence that followed was awkward, but Malfoy made no move to leave. Finally, he looked at Harry.</p>
+    <p>“Anyway.”</p>
+    <p>Harry waited.</p>
+    <p>Malfoy’s ears turned faintly pink. “You know.”</p>
+    <p>“Yeah.”</p>
+    <p>Malfoy gave a short, irritated breath and walked away.</p>
+    <hr class="orn">
+    <p>Several evenings later, Hogwarts held a small commemorative banquet.</p>
+    <p>The Great Hall was crowded again. Candles floated above the tables, and someone had charmed the ceiling to show a clear evening sky.</p>
+    <p>Harry had barely finished eating when a group of younger students approached him. One girl presented him with a bouquet of daisies and lilies from the greenhouses.</p>
+    <p>“For everything you did,” she said.</p>
+    <p>Harry thanked her. A few minutes later, another student wanted to ask about the Battle of Hogwarts. Someone else mentioned the Ministry hearing and congratulated him on his generosity. Harry nodded, smiled, and answered as politely as he could.</p>
+    <p>The flowers grew warm in his hands.</p>
+    <p>He slipped out during a burst of applause and walked until he reached the quieter passage leading towards the Astronomy Tower. There, he stopped against the wall. A lily had bent beneath the weight of the others. He tried to straighten its stem, but it would not stay upright.</p>
+    <p>He was still looking at it when footsteps approached.</p>
+    <p>Malfoy came around the corner carrying a stack of Potions textbooks. He stopped. For a moment, neither of them spoke.</p>
+    <p>Malfoy looked at the flowers. Then at Harry.</p>
+    <p>“Merlin, Potter. What happened to you?”</p>
+    <p>Harry glanced down. “Someone gave them to me.”</p>
+    <p>“I gathered that. Did they make you carry the entire greenhouse?”</p>
+    <p>“Very funny.”</p>
+    <p>“It’s a serious question. You look ridiculous.”</p>
+    <p>Harry shifted the bouquet in his arms. Several petals fell onto the floor. Malfoy watched them.</p>
+    <p>“You know,” he said, “you could just put those down.”</p>
+    <p>“They were a gift.”</p>
+    <p>“So?”</p>
+    <p>Harry looked at him. Malfoy rolled his eyes.</p>
+    <p>“Honestly, Potter. You don’t have to keep holding something just because someone hands it to you.”</p>
+    <p>Harry was quiet. Then he looked down at the flowers again. Slowly, he set them on the wide stone windowsill beside him.</p>
+    <p>The corridor seemed strangely empty without them in his arms.</p>
+    <p>Malfoy adjusted the books he was carrying. “Besides,” he added, “if you wander around looking like a walking vase, people might start thinking you’ve finally lost your mind.”</p>
+    <p>Harry let out a small laugh. It surprised him.</p>
+    <p>Malfoy looked faintly offended. “What?”</p>
+    <p>“Nothing.”</p>
+    <p>“Then stop grinning.”</p>
+    <p>Harry glanced at the flowers on the windowsill. “Thanks, Malfoy.”</p>
+    <p>A little colour rose in Malfoy’s cheeks. “Don’t flatter yourself. If the Chosen One collapses in a corridor, the Ministry will probably drag me in for questioning again.”</p>
+    <p>He turned and started walking. After a few steps, he stopped.</p>
+    <p>“Potter?”</p>
+    <p>“Yeah?”</p>
+    <p>“Those lilies need water.”</p>
+    <p>Harry looked at the bouquet. “I know.”</p>
+    <p>“Apparently not.”</p>
+    <p>Malfoy continued down the corridor, his footsteps gradually fading.</p>
+    <p>Harry remained by the window for a while. Outside, the last light of evening rested on the repaired towers. Somewhere below, students were laughing as they crossed the courtyard.</p>
+    <p>He picked up the bouquet and found an empty vase on a nearby windowsill. He filled it with water using his wand, arranged the flowers inside, brushed the grey dust from the sill, and left them there.</p>
+    <p>Then he headed back towards the Great Hall.</p>
+  </article>
+</div>
+
+<script>
+(function(){
+'use strict';
+var calmSaved=false; try{ calmSaved=localStorage.getItem('fia-calm')==='1' }catch(e){}
+var reduce = calmSaved || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce) document.documentElement.classList.add('calm');
+var STORY_URL = ""; // paste the published link here when you have one
+var $ = function(s,r){return (r||document).querySelector(s)};
+var $$ = function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- SOUND (generated, no samples) ---------- */
+var Sound = (function(){
+  var ctx, master, wind, room, revIn, brown, white, on=false, scene='cover', tapT, petalT, ready=false;
+  function nbuf(kind){var len=ctx.sampleRate*4,b=ctx.createBuffer(1,len,ctx.sampleRate),d=b.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1; if(kind==='brown'){last=(last+0.02*w)/1.02;d[i]=last*3.5}else d[i]=w} return b}
+  function loop(b){var s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.start();return s}
+  function env(g,t,peak,att,dec){g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec)}
+  function init(){
+    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
+    ctx=new AC(); master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+    var rl=ctx.sampleRate*2.6, rb=ctx.createBuffer(2,rl,ctx.sampleRate);
+    for(var c=0;c<2;c++){var d=rb.getChannelData(c);for(var i=0;i<rl;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.5)}
+    var conv=ctx.createConvolver(); conv.buffer=rb; var rg=ctx.createGain(); rg.gain.value=.7; conv.connect(rg); rg.connect(master); revIn=conv;
+    brown=nbuf('brown'); white=nbuf('white');
+    wind=ctx.createGain(); wind.gain.value=0; wind.connect(master);
+    var ws=loop(brown), wl=ctx.createBiquadFilter(); wl.type='lowpass'; wl.frequency.value=420; wl.Q.value=.6; ws.connect(wl); wl.connect(wind);
+    var lfo=ctx.createOscillator(), lg=ctx.createGain(); lfo.frequency.value=.07; lg.gain.value=240; lfo.connect(lg); lg.connect(wl.frequency); lfo.start();
+    var hs=loop(white), hb=ctx.createBiquadFilter(), hg=ctx.createGain(); hb.type='bandpass'; hb.frequency.value=1100; hb.Q.value=7; hg.gain.value=.012; hs.connect(hb); hb.connect(hg); hg.connect(wind);
+    var l2=ctx.createOscillator(), l2g=ctx.createGain(); l2.frequency.value=.11; l2g.gain.value=500; l2.connect(l2g); l2g.connect(hb.frequency); l2.start();
+    room=ctx.createGain(); room.gain.value=0; room.connect(master);
+    var rs=loop(brown), rf=ctx.createBiquadFilter(); rf.type='lowpass'; rf.frequency.value=150; rs.connect(rf); rf.connect(room);
+    ready=true; return true;
+  }
+  function out(node,wet){node.connect(master); if(wet){var s=ctx.createGain(); s.gain.value=wet; node.connect(s); s.connect(revIn)}}
+  function tap(){ if(!on||!ready) return; var t=ctx.currentTime+.02;
+    var o=ctx.createOscillator(), og=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(170,t); o.frequency.exponentialRampToValueAtTime(70,t+.12); env(og,t,.55,.004,.14);
+    var n=ctx.createBufferSource(); n.buffer=white; var nf=ctx.createBiquadFilter(), ng=ctx.createGain(); nf.type='bandpass'; nf.frequency.value=1000; nf.Q.value=1.2; env(ng,t,.3,.002,.05);
+    var lp=ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1500; var vol=ctx.createGain(); vol.gain.value=.2;
+    o.connect(og); og.connect(lp); n.connect(nf); nf.connect(ng); ng.connect(lp); lp.connect(vol); out(vol,.9);
+    o.start(t); o.stop(t+.3); n.start(t,Math.random()*3); n.stop(t+.1);
+  }
+  function tapLoop(){ clearTimeout(tapT); if(!on||scene!=='act1') return; tap(); if(Math.random()<.4) setTimeout(tap,170+Math.random()*120); tapT=setTimeout(tapLoop,2200+Math.random()*4300) }
+  function quill(){ if(!on||!ready) return; var t0=ctx.currentTime+.02, n=ctx.createBufferSource(); n.buffer=white; var hp=ctx.createBiquadFilter(), bp=ctx.createBiquadFilter(), g=ctx.createGain();
+    hp.type='highpass'; hp.frequency.value=2400; bp.type='bandpass'; bp.frequency.value=5200; bp.Q.value=2; g.gain.value=0; n.connect(hp); hp.connect(bp); bp.connect(g); out(g,.25);
+    var t=t0; for(var i=0;i<9;i++){var d=.05+Math.random()*.08; g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05+Math.random()*.035,t+d*.4); g.gain.linearRampToValueAtTime(0,t+d); t+=d+.025+Math.random()*.05}
+    n.start(t0,Math.random()*3); n.stop(t+.1) }
+  function parchment(){ if(!on||!ready) return; var t=ctx.currentTime+.02, n=ctx.createBufferSource(); n.buffer=white; var bp=ctx.createBiquadFilter(), g=ctx.createGain();
+    bp.type='bandpass'; bp.frequency.value=2300; bp.Q.value=.6; n.connect(bp); bp.connect(g); out(g,.35); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.05,t+.35); g.gain.linearRampToValueAtTime(.03,t+1.1); g.gain.linearRampToValueAtTime(0,t+1.6);
+    for(var i=0;i<26;i++){var tt=t+Math.random()*1.4; g.gain.setValueAtTime(.045,tt); g.gain.linearRampToValueAtTime(.12+Math.random()*.1,tt+.004); g.gain.linearRampToValueAtTime(.03,tt+.02)}
+    n.start(t,Math.random()*3); n.stop(t+1.8) }
+  function swish(){ if(!on||!ready) return; var t=ctx.currentTime+.02, n=ctx.createBufferSource(); n.buffer=white; var bp=ctx.createBiquadFilter(), g=ctx.createGain();
+    bp.type='bandpass'; bp.Q.value=1.4; bp.frequency.setValueAtTime(700,t); bp.frequency.exponentialRampToValueAtTime(2600,t+2.2); n.connect(bp); bp.connect(g); out(g,.5); env(g,t,.035,.8,1.6); n.start(t,Math.random()*3); n.stop(t+2.6) }
+  function petal(){ if(!on||!ready) return; var t=ctx.currentTime+.02, n=ctx.createBufferSource(); n.buffer=white; var bp=ctx.createBiquadFilter(), g=ctx.createGain();
+    bp.type='bandpass'; bp.frequency.value=5200+Math.random()*2600; bp.Q.value=.8; n.connect(bp); bp.connect(g); out(g,.3); env(g,t,.022+Math.random()*.02,.03,.14+Math.random()*.1); n.start(t,Math.random()*3); n.stop(t+.4) }
+  function sealSnd(){ if(!on||!ready) return; var t=ctx.currentTime+.02, n=ctx.createBufferSource(); n.buffer=white; var bp=ctx.createBiquadFilter(), g=ctx.createGain(); bp.type='bandpass'; bp.frequency.value=2300; bp.Q.value=1.5; n.connect(bp); bp.connect(g); out(g,.35); env(g,t,.45,.003,.13); n.start(t,Math.random()*3); n.stop(t+.3);
+    var o=ctx.createOscillator(), og=ctx.createGain(); o.type='sine'; o.frequency.setValueAtTime(190,t); o.frequency.exponentialRampToValueAtTime(80,t+.15); o.connect(og); out(og,.3); env(og,t,.3,.004,.18); o.start(t); o.stop(t+.3) }
+  function petalLoop(){ clearTimeout(petalT); if(!on||scene!=='act3') return; petal(); if(Math.random()<.5) setTimeout(petal,120+Math.random()*180); petalT=setTimeout(petalLoop,380+Math.random()*900) }
+  var levels={cover:[.4,0],act1:[.5,.12],act2:[.08,.55],act3:[.4,0],coda:[.16,0],read:[.1,0]};
+  function apply(){ if(!ready) return; var l=levels[scene]||levels.cover, t=ctx.currentTime; wind.gain.setTargetAtTime(l[0],t,1.4); room.gain.setTargetAtTime(l[1],t,1.4); master.gain.setTargetAtTime(on?.9:0,t,.4); }
+  return {
+    start:function(){ if(!ready && !init()) return false; if(ctx.state==='suspended') ctx.resume(); on=true; apply(); tapLoop(); petalLoop(); return true },
+    toggle:function(){ if(!ready){ return this.start() } on=!on; if(on){ctx.resume()} apply(); tapLoop(); petalLoop(); return on },
+    isOn:function(){return on},
+    scene:function(s){ if(s===scene) return; scene=s; apply(); tapLoop(); petalLoop() },
+    quill:quill, parchment:parchment, swish:swish, seal:sealSnd,
+    weight:function(h){ if(!ready||!on||scene!=='act3') return; wind.gain.setTargetAtTime(levels.act3[0]*(1+h*.9),ctx.currentTime,.3) },
+    pause:function(h){ if(!ready) return; if(h) ctx.suspend(); else if(on) ctx.resume() }
+  };
+})();
+
+var sndBtn=$('#snd'), sndTxt=$('#sndtxt');
+function paintSnd(){ var o=Sound.isOn(); sndBtn.setAttribute('aria-pressed',o?'true':'false'); sndTxt.textContent=o?'Sound on':'Sound off' }
+sndBtn.addEventListener('click',function(){ Sound.toggle(); paintSnd() });
+document.addEventListener('visibilitychange',function(){ Sound.pause(document.hidden) });
+function go(id){ var el=document.getElementById(id); if(el) el.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'}) }
+$$('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ go(b.getAttribute('data-go')) }) });
+function begin(withSound){ var vl=$('#veil'); if(vl) vl.classList.add('gone'); if(withSound){ Sound.start(); paintSnd() } $('#gate').style.display='none'; $('#scrollhint').style.display='block'; setTimeout(function(){go('act1')},350) }
+$('#begin-snd').addEventListener('click',function(){begin(true)});
+$('#begin-mute').addEventListener('click',function(){begin(false)});
+
+
+/* ---------- cover: ash on the glass ---------- */
+(function(){ var veil=$('#veil'); if(!veil) return; if(reduce){ veil.style.display='none'; return }
+  var vc=veil.getContext('2d'), vw=0, vh=0;
+  function paint(){ vc.globalCompositeOperation='source-over'; var g=vc.createLinearGradient(0,0,vw,vh); g.addColorStop(0,'rgba(176,188,222,.78)'); g.addColorStop(.5,'rgba(150,164,208,.84)'); g.addColorStop(1,'rgba(128,144,194,.8)'); vc.fillStyle=g; vc.fillRect(0,0,vw,vh);
+    for(var i=0;i<(vw*vh)/45;i++){ var a=Math.random()*.18; vc.fillStyle=Math.random()>.5?'rgba(255,255,255,'+a+')':'rgba(20,30,80,'+a+')'; vc.fillRect(Math.random()*vw,Math.random()*vh,1+Math.random()*2,1+Math.random()*2) }
+    for(i=0;i<16;i++){ var x=Math.random()*vw,y=Math.random()*vh,r=40+Math.random()*90,rg=vc.createRadialGradient(x,y,0,x,y,r); rg.addColorStop(0,'rgba(214,220,238,.24)'); rg.addColorStop(1,'rgba(214,220,238,0)'); vc.fillStyle=rg; vc.fillRect(x-r,y-r,r*2,r*2) } }
+  function size(){ var r=veil.getBoundingClientRect(); vw=Math.max(2,Math.round(r.width/2)); vh=Math.max(2,Math.round(r.height/2)); veil.width=vw; veil.height=vh; paint() }
+  function wipe(e){ var r=veil.getBoundingClientRect(), x=(e.clientX-r.left)/2, y=(e.clientY-r.top)/2, R=Math.max(34,Math.min(72,vw/11)); vc.globalCompositeOperation='destination-out'; var g=vc.createRadialGradient(x,y,0,x,y,R); g.addColorStop(0,'rgba(0,0,0,.95)'); g.addColorStop(.6,'rgba(0,0,0,.55)'); g.addColorStop(1,'rgba(0,0,0,0)'); vc.fillStyle=g; vc.beginPath(); vc.arc(x,y,R,0,6.283); vc.fill() }
+  veil.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse'||e.buttons) wipe(e) });
+  veil.addEventListener('pointerdown',wipe);
+  size(); window.addEventListener('resize',size); setTimeout(function(){ veil.classList.add('gone') },10000);
+})();
+
+/* ---------- reveal on scroll ---------- */
+var hasIO='IntersectionObserver' in window;
+if(hasIO && !reduce){
+  document.documentElement.classList.add('anim');
+  var ioFired=false;
+  var io=new IntersectionObserver(function(es){ ioFired=true; es.forEach(function(e){ if(e.isIntersecting){ var d=e.target.getAttribute('data-d'); if(d) e.target.style.transitionDelay=d+'ms'; e.target.classList.add('in'); io.unobserve(e.target) } }) },{threshold:.2,rootMargin:'0px 0px -6% 0px'});
+  $$('.rv').forEach(function(el){io.observe(el)});
+  // safety: never leave text hidden if observers stall
+  setTimeout(function(){ if(!ioFired) document.documentElement.classList.remove('anim') },3500);
+}
+
+/* ---------- act detection + nav + sound scenes ---------- */
+var scenes=$$('section[data-scene]'), navBtns=$$('.bar nav button'), curId='';
+function active(){ var mid=window.innerHeight*.5, hit=null;
+  scenes.forEach(function(s){ var r=s.getBoundingClientRect(); if(r.top<=mid&&r.bottom>mid) hit=s });
+  if(hit&&hit.id!==curId){ curId=hit.id; Sound.scene(hit.getAttribute('data-scene'));
+    navBtns.forEach(function(b){ b.setAttribute('aria-current', b.getAttribute('data-go')===curId?'true':'false') }) } }
+var actTick=false; window.addEventListener('scroll',function(){ if(!actTick){actTick=true;requestAnimationFrame(function(){actTick=false;active()})} },{passive:true}); active();
+
+
+
+/* ---------- act I: the wall is repaired ---------- */
+var wallEl=$('#act1 .wall');
+function setMend(m){ if(wallEl) wallEl.style.setProperty('--m',m.toFixed(3)) }
+if(wallEl && hasIO && !reduce){
+  setMend(0);
+  new IntersectionObserver(function(es,o){ es.forEach(function(e){ if(e.isIntersecting){ o.disconnect(); var t0=null; setTimeout(function(){ requestAnimationFrame(function step(ts){ if(t0===null) t0=ts; var k=Math.min(1,(ts-t0)/7000), eased=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; setMend(eased); if(k<1) requestAnimationFrame(step) }) },1400) } }) },{threshold:.6}).observe(wallEl)
+}
+
+/* ---------- act I: praise fades, quiet takes over ---------- */
+var act1=$('#act1'), quiet=$('#a1ex .alone');
+if(hasIO && quiet){ new IntersectionObserver(function(es){ es.forEach(function(e){ act1.classList.toggle('hushed',e.isIntersecting) }) },{threshold:.5}).observe(quiet) }
+
+/* ---------- act II: files arrive, ink surfaces, crane waits ---------- */
+var rec=$('#record'), crane=$('#crane');
+function craneGo(){ if(!crane||crane.classList.contains('go')||reduce) return; crane.classList.remove('show'); void crane.getBoundingClientRect(); crane.classList.add('go'); Sound.swish() }
+if(crane){ crane.addEventListener('click',craneGo); crane.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); craneGo() } }) }
+if(rec){
+  var sheets=$$('.sheet',rec), lines=$$('.ln',rec), started=false;
+  function writeRecord(){ if(started) return; started=true; Sound.parchment();
+    sheets.forEach(function(s,i){ setTimeout(function(){ s.classList.add('in') }, i*650) });
+    lines.forEach(function(ln,i){ setTimeout(function(){ ln.classList.add('in'); Sound.quill(); if(i===lines.length-1){ setTimeout(function(){ crane.classList.add('show'); setTimeout(craneGo,14000) },3600) } }, 2600+i*3000) }) }
+  var sealEl=$('#seal'), sealDone=false;
+  function breakSeal(){ if(sealDone) return; sealDone=true; sealEl.classList.add('broken'); Sound.seal(); setTimeout(writeRecord,1000); setTimeout(function(){ sealEl.style.display='none' },1900) }
+  sealEl.addEventListener('click',breakSeal);
+  if(hasIO && !reduce){ new IntersectionObserver(function(es,o){ es.forEach(function(e){ if(e.isIntersecting){ o.disconnect(); setTimeout(breakSeal,9000) } }) },{threshold:.4}).observe(rec) } else { sealEl.style.display='none' }
+}
+
+/* ---------- act III: butterfly rests on the lilies, lifts when touched ---------- */
+var bf=$('#butterfly'), lil=$('#lilies');
+function bflyGo(){ if(!bf||bf.classList.contains('go')||reduce) return; bf.classList.add('go'); Sound.swish() }
+if(lil){ lil.addEventListener('click',bflyGo); lil.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); bflyGo() } }) }
+if(hasIO && !reduce && lil){ new IntersectionObserver(function(es,o){ es.forEach(function(e){ if(e.isIntersecting){ setTimeout(bflyGo,7000); o.disconnect() } }) },{threshold:.6}).observe(lil) }
+
+
+/* ---------- act III: hold the bouquet ---------- */
+var zoomEl=$('#act3 .zoom'), act3=$('#act3'), hv=0, holding=false, hraf=0, hlast=0;
+function hstep(now){ var dt=Math.max(0,Math.min(.25,(now-hlast)/1000||.016)); hlast=now; hv=Math.max(0,Math.min(1,hv+(holding?dt/3.6:-dt/1.8))); act3.style.setProperty('--h',hv.toFixed(3)); window.__boost=hv; Sound.weight(hv); if(holding||hv>0) hraf=requestAnimationFrame(hstep); else hraf=0 }
+function hold(on){ if(reduce) return; holding=on; if(on&&!hraf){ hlast=performance.now(); hraf=requestAnimationFrame(hstep) } }
+if(zoomEl){
+  zoomEl.addEventListener('pointerdown',function(e){ e.preventDefault(); try{ zoomEl.setPointerCapture(e.pointerId) }catch(x){} hold(true) });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ zoomEl.addEventListener(ev,function(){ hold(false) }) });
+  zoomEl.addEventListener('contextmenu',function(e){ e.preventDefault() });
+  zoomEl.addEventListener('keydown',function(e){ if((e.key===' '||e.key==='Enter')&&!e.repeat){ e.preventDefault(); hold(true) } });
+  zoomEl.addEventListener('keyup',function(e){ if(e.key===' '||e.key==='Enter') hold(false) });
+}
+
+/* ---------- act III: hanging cranes ---------- */
+$$('.hang .cr').forEach(function(c){ function rel(){ if(c.classList.contains('free')) return; c.classList.add('free'); Sound.swish() }
+  c.addEventListener('click',rel); c.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); rel() } }) });
+
+/* ---------- parallax ---------- */
+var pars=$$('[data-par]'), inner=$$('[data-par-inner]'), tick=false;
+function par(){ tick=false; var vh=window.innerHeight;
+  pars.forEach(function(el){ var k=parseFloat(el.getAttribute('data-par'))||0; if(!k) return; var r=el.getBoundingClientRect(); if(r.bottom<-200||r.top>vh+200) return; var rot=el.getAttribute('data-rot'); el.style.transform=(rot?'rotate('+rot+'deg) ':'')+'translate3d(0,'+Math.round(((r.top+r.height/2)-vh/2)*k)+'px,0)' });
+  inner.forEach(function(el){ var k=parseFloat(el.getAttribute('data-par-inner'))||0, p=el.parentNode.getBoundingClientRect(); if(p.bottom<0||p.top>vh) return; el.style.transform='translate3d(0,'+Math.round(((p.top+p.height/2)-vh/2)*k)+'px,0)' }) }
+if(!reduce){ window.addEventListener('scroll',function(){ if(!tick){tick=true;requestAnimationFrame(par)} },{passive:true}); par() }
+
+/* ---------- canvases: dust and petals ---------- */
+function fx(cv){
+  var kind=cv.getAttribute('data-fx'), c=cv.getContext('2d'), w=0,h=0,dpr=Math.min(window.devicePixelRatio||1,2), ps=[], visible=false, last=0;
+  function size(){ var r=cv.parentNode.getBoundingClientRect(); w=r.width; h=r.height; cv.width=w*dpr; cv.height=h*dpr; c.setTransform(dpr,0,0,dpr,0,0) }
+  function mk(){ ps=[]; var n=kind==='dust'?Math.round(Math.min(90,w/16)):Math.round(Math.min(18,w/80));
+    for(var i=0;i<n;i++){ if(kind==='dust') ps.push({x:Math.random()*w,y:Math.random()*h,r:.5+Math.pow(Math.random(),2.6)*3.6,a:.14+Math.random()*.5,vx:-4+Math.random()*8,vy:-6+Math.random()*7,ph:Math.random()*6.28,sp:.2+Math.random()*.5});
+      else { var d=Math.random(); ps.push({x:Math.random()*w,y:Math.random()*h,d:d,s:7+d*12,vy:10+d*18,ph:Math.random()*6.28,sp:.25+Math.random()*.4,rot:Math.random()*6.28,vr:(Math.random()-.5)*.7,tilt:Math.random()*6.28,curl:(Math.random()-.5)*.5,warm:Math.random()>.78}) } } }
+  function petal(p){ var s=p.s; c.save(); c.translate(p.x,p.y); c.rotate(p.rot); c.scale(.55+.45*Math.abs(Math.cos(p.tilt)),1);
+    if('filter' in c) c.filter='blur('+(1.6*(1-p.d)).toFixed(2)+'px)';
+    c.globalAlpha=.42+.4*p.d; c.shadowColor='rgba(255,255,255,.5)'; c.shadowBlur=7*p.d;
+    var g=c.createLinearGradient(0,-s,0,s); g.addColorStop(0,p.warm?'#f6e2bf':'#fbf8f1'); g.addColorStop(.55,'#e9ecf7'); g.addColorStop(1,p.warm?'#e8c796':'#c3cdea'); c.fillStyle=g;
+    var k=p.curl; c.beginPath(); c.moveTo(0,-s); c.bezierCurveTo(s*(.58+k),-s*.52,s*(.5+k),s*.5,s*k*.4,s*.97); c.bezierCurveTo(-s*(.46-k),s*.55,-s*(.58-k),-s*.5,0,-s); c.fill();
+    c.shadowBlur=0; c.strokeStyle='rgba(120,138,196,.35)'; c.lineWidth=.7; c.beginPath(); c.moveTo(0,-s*.7); c.lineTo(0,s*.7); c.stroke(); c.restore() }
+  function draw(ts){ if(!visible){return} requestAnimationFrame(draw); var dt=Math.min(.05,(ts-last)/1000||.016); last=ts; c.clearRect(0,0,w,h);
+    if(kind==='dust'){ var bx=w*.82, ang=.31;
+      ps.forEach(function(p){ p.ph+=p.sp*dt; p.x+=(p.vx+Math.sin(p.ph)*6)*dt; p.y+=(p.vy+Math.cos(p.ph*.8)*4)*dt; if(p.x<-10)p.x=w+10; if(p.x>w+10)p.x=-10; if(p.y<-10)p.y=h+10; if(p.y>h+10)p.y=-10;
+        var dist=Math.abs(p.x-(bx-p.y*Math.tan(ang))), lit=Math.exp(-Math.pow(dist/(w*.14),2));
+        var al=Math.min(.9,p.a*(.25+lit*1.5)), rr=p.r*(1+lit*.4); if(rr>1.9){ var g=c.createRadialGradient(p.x,p.y,0,p.x,p.y,rr*2.2); g.addColorStop(0,'rgba(248,226,188,'+al*.8+')'); g.addColorStop(1,'rgba(248,226,188,0)'); c.fillStyle=g; c.fillRect(p.x-rr*2.2,p.y-rr*2.2,rr*4.4,rr*4.4) } else { c.beginPath(); c.fillStyle='rgba(246,222,180,'+al+')'; c.arc(p.x,p.y,rr,0,6.283); c.fill() } }) }
+    else { ps.forEach(function(p){ p.ph+=p.sp*dt; p.y+=p.vy*dt*(.8+.3*Math.sin(p.ph*1.7))*(1+(window.__boost||0)*2.4); p.x+=(Math.sin(p.ph)*18+6)*dt; p.rot+=p.vr*dt; p.tilt+=.6*dt; if(p.y>h+30){p.y=-30;p.x=Math.random()*w} petal(p) }) } }
+  size(); mk();
+  if(reduce){ visible=true; draw(0); visible=false; return }
+  new IntersectionObserver(function(es){ es.forEach(function(e){ var v=e.isIntersecting; if(v&&!visible){ visible=true; last=performance.now(); requestAnimationFrame(draw) } else if(!v){ visible=false } }) },{threshold:0}).observe(cv.parentNode);
+  window.addEventListener('resize',function(){ size(); mk() });
+}
+$$('canvas.fx').forEach(fx);
+
+/* ---------- reader ---------- */
+var reader=$('#reader'), lastFocus=null, rs=1;
+function sget(k){ try{ return localStorage.getItem(k) }catch(e){ return null } }
+function sset(k,v){ try{ localStorage.setItem(k,v) }catch(e){} }
+rs=parseFloat(sget('fia-rs'))||1; reader.style.setProperty('--rs',rs);
+var savedPos=parseInt(sget('fia-pos'),10)||0; if(savedPos>300) $('#open-reader').textContent='Continue reading';
+function openReader(){ lastFocus=document.activeElement; reader.classList.add('open'); document.body.style.overflow='hidden'; reader.focus(); reader.scrollTop=parseInt(sget('fia-pos'),10)||0 }
+function closeReader(){ sset('fia-pos',reader.scrollTop); reader.classList.remove('open'); document.body.style.overflow=''; if(lastFocus&&lastFocus.focus) lastFocus.focus() }
+var posT; reader.addEventListener('scroll',function(){ clearTimeout(posT); posT=setTimeout(function(){ if(reader.classList.contains('open')) sset('fia-pos',reader.scrollTop) },300) },{passive:true});
+function fs(d){ rs=Math.max(.85,Math.min(1.5,Math.round((rs+d)*100)/100)); reader.style.setProperty('--rs',rs); sset('fia-rs',rs) }
+$('#fs-dn').addEventListener('click',function(){fs(-.1)}); $('#fs-up').addEventListener('click',function(){fs(.1)});
+$('#open-reader').addEventListener('click',openReader);
+$('#close-reader').addEventListener('click',closeReader);
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&reader.classList.contains('open')) closeReader() });
+var calmBtn=$('#calm'); calmBtn.setAttribute('aria-pressed',sget('fia-calm')==='1'?'true':'false'); calmBtn.textContent=sget('fia-calm')==='1'?'Restore motion':'Reduce motion';
+calmBtn.addEventListener('click',function(){ sset('fia-calm',sget('fia-calm')==='1'?'0':'1'); location.reload() });
+if(STORY_URL){ $('#extlink').href=STORY_URL; $('#linkwrap').style.display='inline' }
+})();
+</script>
+</body>
+</html>
